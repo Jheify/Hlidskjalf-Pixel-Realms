@@ -1,95 +1,1080 @@
 
 // ==========================================
 // HLIDSKJALF: PIXEL REALMS
-// VERSION 1.4.1 - MOBILE CONTROLS
+// VERSION 1.4.2
+// MOBILE CAMERA + PATHFINDING
 // ==========================================
 
 (function () {
 
     "use strict";
 
-    const MOBILE_VERSION = "1.4.1";
+    const CONFIG = {
+        version: "1.4.2",
+        movementDelay: 180,
+        portraitColumns: 9,
+        portraitRows: 9,
+        landscapeColumns: 11,
+        landscapeRows: 7,
+        cameraScale: 2
+    };
 
-    const MOBILE_KEYS = {
+    const GOD_INDEX = {
+        odin: 0,
+        thor: 1,
+        loki: 2,
+        freyja: 3,
+        freyr: 4
+    };
 
-        up: "ArrowUp",
+    const STEPS = [
+        { x: 0, y: -1 },
+        { x: 0, y: 1 },
+        { x: -1, y: 0 },
+        { x: 1, y: 0 }
+    ];
 
-        down: "ArrowDown",
+    const get = id => document.getElementById(id);
 
-        left: "ArrowLeft",
+    const sourceCanvas = get("game");
 
-        right: "ArrowRight",
+    const container = get("game-container");
 
-        wait: " ",
+    const stage = get("ui-stage");
 
-        inventory: "i",
+    const sidebar = get("ui-sidebar");
 
-        heal: "h",
+    const screen = document.querySelector(".game-screen");
 
-        pickup: "f",
+    if (!sourceCanvas || !container || !stage || !screen) {
+        console.error("v1.4.2: faltan elementos de la interfaz.");
+        return;
+    }
 
-        abilityQ: "q",
+    let mobileMode = false;
 
-        abilityE: "e",
+    let route = [];
 
-        abilityR: "r",
+    let destination = null;
 
-        lighting: "l"
+    let movementTimer = null;
 
+    let routeGeneration = 0;
+
+    let cameraX = 0;
+
+    let cameraY = 0;
+
+    let cameraColumns = 9;
+
+    let cameraRows = 9;
+
+    let lastPortrait = null;
+
+    let minimapHome = null;
+
+    let minimapNext = null;
+
+    const atlas = new Image();
+
+    atlas.src = "assets/sprites.png";
+
+    atlas.onload = function () {
+        lastPortrait = null;
     };
 
 
     // ======================================
-    // CODIGOS DEL TECLADO
+    // ESTADO DEL JUEGO
     // ======================================
 
-    const KEY_CODES = {
+    function inventoryIsOpen() {
 
-        ArrowUp: "ArrowUp",
+        if (
+            typeof inventoryOpen !== "undefined" &&
+            inventoryOpen
+        ) {
+            return true;
+        }
 
-        ArrowDown: "ArrowDown",
+        const panel = get("inventory-panel");
 
-        ArrowLeft: "ArrowLeft",
+        return Boolean(
+            panel &&
+            !panel.hidden &&
+            getComputedStyle(panel).display !== "none"
+        );
+    }
 
-        ArrowRight: "ArrowRight",
+    function gameIsActive() {
 
-        " ": "Space",
+        const victoryPanel = get("victory-panel");
 
-        i: "KeyI",
-
-        h: "KeyH",
-
-        f: "KeyF",
-
-        q: "KeyQ",
-
-        e: "KeyE",
-
-        r: "KeyR",
-
-        l: "KeyL",
-
-        Escape: "Escape"
-
-    };
-
-
-    // ======================================
-    // COMPROBAR ESTADO DEL JUEGO
-    // ======================================
-
-    function mobileGameActive() {
-
-        return (
-
-            typeof gameScreen !== "undefined" &&
-
-            gameScreen === "playing" &&
-
-            !gameOver
-
+        const victoryVisible = Boolean(
+            victoryPanel &&
+            !victoryPanel.hidden &&
+            getComputedStyle(victoryPanel).display !== "none"
         );
 
+        return (
+            typeof gameScreen !== "undefined" &&
+            gameScreen === "playing" &&
+            !gameOver &&
+            !victoryVisible &&
+            !document.hidden
+        );
+    }
+
+    function canMove() {
+
+        const stats = get("mobile-stats-panel");
+
+        return (
+            gameIsActive() &&
+            !inventoryIsOpen() &&
+            (!stats || stats.hidden)
+        );
+    }
+
+    function knownTile(x, y) {
+
+        return (
+            x >= 0 &&
+            y >= 0 &&
+            x < COLS &&
+            y < ROWS &&
+            Boolean(explored[y]?.[x])
+        );
+    }
+
+    function livingEnemyAt(x, y) {
+
+        return enemies.find(enemy =>
+            enemy.health > 0 &&
+            enemy.x === x &&
+            enemy.y === y
+        );
+    }
+
+    function visibleEnemies() {
+
+        return enemies.filter(enemy =>
+            enemy.health > 0 &&
+            isVisible(enemy.x, enemy.y)
+        );
+    }
+
+
+    // ======================================
+    // CREAR CAMARA
+    // ======================================
+
+    const cameraCanvas = document.createElement("canvas");
+
+    cameraCanvas.id = "mobile-camera";
+
+    cameraCanvas.setAttribute(
+        "aria-label",
+        "Mazmorra interactiva"
+    );
+
+    const cameraContext = cameraCanvas.getContext("2d");
+
+    screen.insertBefore(
+        cameraCanvas,
+        sourceCanvas.nextSibling
+    );
+
+
+    // ======================================
+    // CONFIGURAR CAMARA
+    // ======================================
+
+    function configureCamera() {
+
+        const landscape = window.matchMedia(
+            "(orientation: landscape)"
+        ).matches;
+
+        cameraColumns = Math.min(
+            COLS,
+            landscape
+                ? CONFIG.landscapeColumns
+                : CONFIG.portraitColumns
+        );
+
+        cameraRows = Math.min(
+            ROWS,
+            landscape
+                ? CONFIG.landscapeRows
+                : CONFIG.portraitRows
+        );
+
+        const width =
+            cameraColumns *
+            TILE_SIZE *
+            CONFIG.cameraScale;
+
+        const height =
+            cameraRows *
+            TILE_SIZE *
+            CONFIG.cameraScale;
+
+        if (
+            cameraCanvas.width !== width ||
+            cameraCanvas.height !== height
+        ) {
+            cameraCanvas.width = width;
+            cameraCanvas.height = height;
+        }
+
+        cameraContext.imageSmoothingEnabled = false;
+    }
+
+    function clamp(value, min, max) {
+
+        return Math.max(
+            min,
+            Math.min(max, value)
+        );
+    }
+
+
+    // ======================================
+    // CENTRAR CAMARA EN EL JUGADOR
+    // ======================================
+
+    function updateCameraPosition() {
+
+        cameraX = clamp(
+            player.x - Math.floor(cameraColumns / 2),
+            0,
+            COLS - cameraColumns
+        );
+
+        cameraY = clamp(
+            player.y - Math.floor(cameraRows / 2),
+            0,
+            ROWS - cameraRows
+        );
+    }
+
+
+    // ======================================
+    // DIBUJAR CAMARA
+    // ======================================
+
+    function drawCamera() {
+
+        if (!mobileMode || !gameIsActive()) {
+            return;
+        }
+
+        if (!sourceCanvas.width || !sourceCanvas.height) {
+            return;
+        }
+
+        updateCameraPosition();
+
+        const sourceTileWidth =
+            sourceCanvas.width / COLS;
+
+        const sourceTileHeight =
+            sourceCanvas.height / ROWS;
+
+        cameraContext.clearRect(
+            0,
+            0,
+            cameraCanvas.width,
+            cameraCanvas.height
+        );
+
+        cameraContext.imageSmoothingEnabled = false;
+
+        cameraContext.drawImage(
+            sourceCanvas,
+
+            cameraX * sourceTileWidth,
+            cameraY * sourceTileHeight,
+
+            cameraColumns * sourceTileWidth,
+            cameraRows * sourceTileHeight,
+
+            0,
+            0,
+
+            cameraCanvas.width,
+            cameraCanvas.height
+        );
+
+        drawRoute(
+            cameraContext,
+            cameraCanvas.width / cameraColumns,
+            cameraCanvas.height / cameraRows,
+            cameraX,
+            cameraY
+        );
+    }
+
+
+    // ======================================
+    // BFS - BUSQUEDA DE RUTA
+    // ======================================
+
+    function findPlayerRoute(targetX, targetY) {
+
+        if (!knownTile(targetX, targetY)) {
+            return null;
+        }
+
+        if (!isWalkable(targetX, targetY)) {
+            return null;
+        }
+
+        const targetEnemy = livingEnemyAt(
+            targetX,
+            targetY
+        );
+
+        if (
+            targetEnemy &&
+            !isVisible(targetX, targetY)
+        ) {
+            return null;
+        }
+
+        const start = {
+            x: player.x,
+            y: player.y,
+            path: []
+        };
+
+        const queue = [start];
+
+        const visited = new Set([
+            `${start.x},${start.y}`
+        ]);
+
+        let index = 0;
+
+        while (index < queue.length) {
+
+            const current = queue[index++];
+
+            if (
+                current.x === targetX &&
+                current.y === targetY
+            ) {
+                return current.path;
+            }
+
+            for (const step of STEPS) {
+
+                const x = current.x + step.x;
+
+                const y = current.y + step.y;
+
+                const key = `${x},${y}`;
+
+                if (visited.has(key)) continue;
+
+                if (!knownTile(x, y)) continue;
+
+                if (!isWalkable(x, y)) continue;
+
+                const enemy = livingEnemyAt(x, y);
+
+                const isTarget = (
+                    x === targetX &&
+                    y === targetY
+                );
+
+                // Evitar atravesar enemigos.
+
+                if (enemy && !isTarget) {
+                    continue;
+                }
+
+                // Evitar atravesar escaleras
+                // accidentalmente.
+
+                if (
+                    !isTarget &&
+                    x === stairs.x &&
+                    y === stairs.y
+                ) {
+                    continue;
+                }
+
+                visited.add(key);
+
+                queue.push({
+                    x: x,
+                    y: y,
+                    path: [
+                        ...current.path,
+                        { x: x, y: y }
+                    ]
+                });
+            }
+        }
+
+        return null;
+    }
+
+
+    // ======================================
+    // DIBUJAR RUTA SELECCIONADA
+    // ======================================
+
+    function drawRoute(
+        context,
+        tileWidth,
+        tileHeight,
+        offsetX,
+        offsetY
+    ) {
+
+        if (!route.length) return;
+
+        context.save();
+
+        context.fillStyle = "#8de5ac";
+
+        context.strokeStyle = "#8de5ac";
+
+        context.lineWidth = Math.max(
+            1,
+            tileWidth * .04
+        );
+
+        for (const tile of route) {
+
+            const x =
+                (tile.x - offsetX) * tileWidth;
+
+            const y =
+                (tile.y - offsetY) * tileHeight;
+
+            context.globalAlpha = .65;
+
+            context.beginPath();
+
+            context.arc(
+                x + tileWidth / 2,
+                y + tileHeight / 2,
+                tileWidth * .065,
+                0,
+                Math.PI * 2
+            );
+
+            context.fill();
+        }
+
+        if (destination) {
+
+            context.globalAlpha = .9;
+
+            context.strokeRect(
+                (destination.x - offsetX) * tileWidth + 3,
+                (destination.y - offsetY) * tileHeight + 3,
+                tileWidth - 6,
+                tileHeight - 6
+            );
+        }
+
+        context.restore();
+    }
+
+
+    // ======================================
+    // CANCELAR MOVIMIENTO AUTOMATICO
+    // ======================================
+
+    function cancelRoute() {
+
+        routeGeneration++;
+
+        if (movementTimer !== null) {
+
+            clearTimeout(movementTimer);
+
+            movementTimer = null;
+        }
+
+        route = [];
+
+        destination = null;
+    }
+
+
+    // ======================================
+    // EJECUTAR MOVIMIENTO POR TURNOS
+    // ======================================
+
+    function executeRoute(generation) {
+
+        movementTimer = null;
+
+        if (generation !== routeGeneration) {
+            return;
+        }
+
+        if (!canMove() || !route.length) {
+
+            cancelRoute();
+
+            return;
+        }
+
+        const next = route[0];
+
+        const dx = next.x - player.x;
+
+        const dy = next.y - player.y;
+
+        if (
+            Math.abs(dx) + Math.abs(dy) !== 1 ||
+            !knownTile(next.x, next.y) ||
+            !isWalkable(next.x, next.y)
+        ) {
+
+            cancelRoute();
+
+            return;
+        }
+
+        const previousHealth = player.health;
+
+        const previousFloor = floor;
+
+        const previousX = player.x;
+
+        const previousY = player.y;
+
+        const previousEnemies = new Set(
+            visibleEnemies()
+        );
+
+        const targetEnemy = livingEnemyAt(
+            next.x,
+            next.y
+        );
+
+        const finalStep = route.length === 1;
+
+        // Solo atacar al enemigo seleccionado.
+
+        if (targetEnemy && !finalStep) {
+
+            cancelRoute();
+
+            return;
+        }
+
+        // Evitar avanzar hacia enemigos ocultos.
+
+        if (
+            targetEnemy &&
+            !isVisible(next.x, next.y)
+        ) {
+
+            cancelRoute();
+
+            return;
+        }
+
+        route.shift();
+
+        // Usar el motor original.
+        // Cada paso consume un turno normal.
+
+        movePlayer(dx, dy);
+
+        if (generation !== routeGeneration) {
+            return;
+        }
+
+        const newEnemy = visibleEnemies().some(
+            enemy => !previousEnemies.has(enemy)
+        );
+
+        const didNotMove = (
+            player.x === previousX &&
+            player.y === previousY
+        );
+
+        if (
+            !canMove() ||
+            floor !== previousFloor ||
+            player.health < previousHealth ||
+            newEnemy ||
+            targetEnemy ||
+            didNotMove ||
+            !route.length
+        ) {
+
+            cancelRoute();
+
+            return;
+        }
+
+        movementTimer = setTimeout(
+            () => executeRoute(generation),
+            CONFIG.movementDelay
+        );
+    }
+
+
+    // ======================================
+    // SELECCIONAR DESTINO
+    // ======================================
+
+    function selectDestination(x, y) {
+
+        cancelRoute();
+
+        if (!canMove()) return;
+
+        if (!knownTile(x, y)) {
+
+            addLog(
+                "Esa zona todavía no ha sido descubierta."
+            );
+
+            return;
+        }
+
+        if (!isWalkable(x, y)) {
+
+            addLog(
+                "No puedes caminar sobre una pared."
+            );
+
+            return;
+        }
+
+        const newRoute = findPlayerRoute(x, y);
+
+        if (!newRoute) {
+
+            addLog(
+                "No existe una ruta accesible."
+            );
+
+            return;
+        }
+
+        if (!newRoute.length) return;
+
+        // Si ya hay enemigos visibles,
+        // limitar el movimiento automatico
+        // a una sola casilla.
+
+        if (
+            visibleEnemies().length > 0 &&
+            newRoute.length > 1
+        ) {
+
+            addLog(
+                "Hay enemigos cerca. Avanza con cuidado."
+            );
+
+            return;
+        }
+
+        route = newRoute;
+
+        destination = { x: x, y: y };
+
+        const generation = routeGeneration;
+
+        movementTimer = setTimeout(
+            () => executeRoute(generation),
+            100
+        );
+    }
+
+
+    // ======================================
+    // CONVERTIR PULSACION EN CASILLA
+    // ======================================
+
+    function getCanvasTile(event, element, mobile) {
+
+        const bounds = element.getBoundingClientRect();
+
+        if (!bounds.width || !bounds.height) {
+            return null;
+        }
+
+        const columns = mobile
+            ? cameraColumns
+            : COLS;
+
+        const rows = mobile
+            ? cameraRows
+            : ROWS;
+
+        // Considerar object-fit: contain.
+
+        const scale = Math.min(
+            bounds.width / element.width,
+            bounds.height / element.height
+        );
+
+        const imageWidth = element.width * scale;
+
+        const imageHeight = element.height * scale;
+
+        const left =
+            bounds.left +
+            (bounds.width - imageWidth) / 2;
+
+        const top =
+            bounds.top +
+            (bounds.height - imageHeight) / 2;
+
+        const localX = event.clientX - left;
+
+        const localY = event.clientY - top;
+
+        if (
+            localX < 0 ||
+            localY < 0 ||
+            localX >= imageWidth ||
+            localY >= imageHeight
+        ) {
+            return null;
+        }
+
+        const x = Math.floor(
+            localX / imageWidth * columns
+        );
+
+        const y = Math.floor(
+            localY / imageHeight * rows
+        );
+
+        return {
+            x: x + (mobile ? cameraX : 0),
+            y: y + (mobile ? cameraY : 0)
+        };
+    }
+
+
+    // ======================================
+    // EVENTOS DEL MAPA
+    // ======================================
+
+    function bindMapInput(element, mobile) {
+
+        let pointerStart = null;
+
+        element.addEventListener(
+            "pointerdown",
+            event => {
+
+                if (event.button !== 0) return;
+
+                pointerStart = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    id: event.pointerId
+                };
+            }
+        );
+
+        element.addEventListener(
+            "pointercancel",
+            () => {
+                pointerStart = null;
+            }
+        );
+
+        element.addEventListener(
+            "pointerup",
+            event => {
+
+                if (!pointerStart) return;
+
+                const start = pointerStart;
+
+                pointerStart = null;
+
+                if (start.id !== event.pointerId) {
+                    return;
+                }
+
+                if (
+                    Math.hypot(
+                        event.clientX - start.x,
+                        event.clientY - start.y
+                    ) > 12
+                ) {
+                    return;
+                }
+
+                if (!canMove()) return;
+
+                if (mobile !== mobileMode) return;
+
+                const tile = getCanvasTile(
+                    event,
+                    element,
+                    mobile
+                );
+
+                if (!tile) return;
+
+                selectDestination(tile.x, tile.y);
+            }
+        );
+    }
+
+    bindMapInput(sourceCanvas, false);
+
+    bindMapInput(cameraCanvas, true);
+
+
+    // ======================================
+    // CREAR HUD MOVIL
+    // ======================================
+
+    const header = document.createElement("section");
+
+    header.id = "mobile-header";
+
+    header.innerHTML = `
+        <canvas
+            id="mobile-portrait"
+            width="64"
+            height="64">
+        </canvas>
+
+        <div>
+
+            <div
+                id="mobile-player-name"
+                class="mobile-player-name">
+            </div>
+
+            <div class="mobile-health-track">
+
+                <div id="mobile-health-fill"></div>
+
+                <span id="mobile-health-text"></span>
+
+            </div>
+
+            <div class="mobile-exp-track">
+
+                <div id="mobile-exp-fill"></div>
+
+            </div>
+
+            <div class="mobile-meta">
+
+                <span id="mobile-floor"></span>
+
+                <span id="mobile-gold"></span>
+
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            id="mobile-stats-button"
+            class="mobile-button">
+
+            ☰
+            <small>Datos</small>
+
+        </button>
+    `;
+
+    stage.prepend(header);
+
+    const portrait = get("mobile-portrait");
+
+    const portraitContext = portrait.getContext("2d");
+
+    portraitContext.imageSmoothingEnabled = false;
+
+
+    // ======================================
+    // PANEL DE ESTADISTICAS
+    // ======================================
+
+    const statsPanel = document.createElement("section");
+
+    statsPanel.id = "mobile-stats-panel";
+
+    statsPanel.hidden = true;
+
+    statsPanel.innerHTML = `
+        <h3>ESTADÍSTICAS</h3>
+
+        <div id="mobile-stats-content"></div>
+
+        <button
+            type="button"
+            id="mobile-close-stats"
+            class="mobile-button">
+
+            Cerrar
+
+        </button>
+    `;
+
+    container.appendChild(statsPanel);
+
+    get("mobile-stats-button").addEventListener(
+        "click",
+        () => {
+
+            cancelRoute();
+
+            updateStatsPanel();
+
+            statsPanel.hidden = false;
+        }
+    );
+
+    get("mobile-close-stats").addEventListener(
+        "click",
+        () => {
+            statsPanel.hidden = true;
+        }
+    );
+
+    function readText(id, fallback = "0") {
+
+        const element = get(id);
+
+        return element
+            ? element.textContent.trim()
+            : fallback;
+    }
+
+    function updateStatsPanel() {
+
+        const content = get("mobile-stats-content");
+
+        const data = [
+            ["Divinidad", player.name],
+            ["Arma", player.weapon],
+            ["Nivel", player.level],
+            ["Salud", readText("health-text")],
+            ["Experiencia", readText("experience-text")],
+            ["Ataque", readText("attack")],
+            ["Defensa", readText("defense")],
+            ["Oro", readText("gold")],
+            ["Bajas", readText("kills")],
+            ["Turnos", readText("turns")],
+            ["Exploración", readText("exploration-text")]
+        ];
+
+        content.replaceChildren();
+
+        data.forEach(([label, value]) => {
+
+            const row = document.createElement("div");
+
+            row.className = "mobile-stat-row";
+
+            const name = document.createElement("span");
+
+            name.textContent = label;
+
+            const amount = document.createElement("strong");
+
+            amount.textContent = value;
+
+            row.append(name, amount);
+
+            content.appendChild(row);
+        });
+    }
+
+
+    // ======================================
+    // ACTUALIZAR RETRATO
+    // ======================================
+
+    function updatePortrait() {
+
+        if (lastPortrait === activeGod) return;
+
+        if (!atlas.complete || !atlas.naturalWidth) {
+            return;
+        }
+
+        const column = GOD_INDEX[activeGod];
+
+        if (column === undefined) return;
+
+        portraitContext.clearRect(0, 0, 64, 64);
+
+        portraitContext.drawImage(
+            atlas,
+            column * 64,
+            0,
+            64,
+            64,
+            0,
+            0,
+            64,
+            64
+        );
+
+        lastPortrait = activeGod;
+    }
+
+
+    // ======================================
+    // ACTUALIZAR HUD
+    // ======================================
+
+    function updateMobileHUD() {
+
+        if (!mobileMode || !gameIsActive()) return;
+
+        get("mobile-player-name").textContent =
+            player.name + " · NV. " + player.level;
+
+        const health = clamp(
+            player.health / player.maxHealth * 100,
+            0,
+            100
+        );
+
+        const experience = clamp(
+            player.experience / Math.max(1, player.nextLevel) * 100,
+            0,
+            100
+        );
+
+        get("mobile-health-fill").style.width =
+            health + "%";
+
+        get("mobile-exp-fill").style.width =
+            experience + "%";
+
+        get("mobile-health-text").textContent =
+            player.health + " / " +
+            player.maxHealth + " HP";
+
+        get("mobile-floor").textContent =
+            "Piso " + floor + "/5";
+
+        get("mobile-gold").textContent =
+            "Oro: " + readText("gold");
+
+        updatePortrait();
+
+        updateAbilityButtons();
     }
 
 
@@ -97,100 +1082,66 @@
     // SIMULAR TECLADO
     // ======================================
 
-    function sendMobileKey(key) {
+    function sendKey(key) {
 
-        if (!mobileGameActive()) {
+        if (!gameIsActive()) return;
 
-            return;
+        cancelRoute();
 
-        }
-
-        const code = KEY_CODES[key] || key;
-
-        const keyDown = new KeyboardEvent(
-
-            "keydown",
-
-            {
-
+        document.dispatchEvent(
+            new KeyboardEvent("keydown", {
                 key: key,
-
-                code: code,
-
                 bubbles: true,
-
                 cancelable: true,
-
                 repeat: false
-
-            }
-
+            })
         );
+    }
 
-        const keyUp = new KeyboardEvent(
+    function manualMove(dx, dy) {
 
-            "keyup",
+        cancelRoute();
 
-            {
+        if (!canMove()) return;
 
-                key: key,
+        movePlayer(dx, dy);
+    }
 
-                code: code,
+    function activateOriginalButton(id) {
 
-                bubbles: true,
+        cancelRoute();
 
-                cancelable: true
+        if (!gameIsActive()) return;
 
-            }
+        const button = get(id);
 
-        );
-
-        document.dispatchEvent(keyDown);
-
-        document.dispatchEvent(keyUp);
-
+        if (button && !button.disabled) {
+            button.click();
+        }
     }
 
 
     // ======================================
-    // CREAR BOTONES
+    // CREAR BOTONES TACTILES
     // ======================================
 
-    function createMobileButton(
-
+    function makeButton(
         symbol,
-
-        action,
-
+        label,
         className,
-
-        description
-
+        action
     ) {
 
-        const button =
-
-            document.createElement("button");
+        const button = document.createElement("button");
 
         button.type = "button";
 
         button.className =
-
             "mobile-button " + className;
 
-        button.dataset.action = action;
+        button.setAttribute("aria-label", label);
 
-        button.setAttribute(
-
-            "aria-label",
-
-            description
-
-        );
-
-        const icon =
-
-            document.createElement("span");
+        const icon = document.createElement("span");
 
         icon.textContent = symbol;
 
@@ -198,629 +1149,479 @@
 
         if (className.includes("mobile-action")) {
 
-            const label =
+            const text = document.createElement("small");
 
-                document.createElement("small");
+            text.textContent = label;
 
-            label.textContent = description;
-
-            button.appendChild(label);
-
+            button.appendChild(text);
         }
+
+        button.addEventListener("click", event => {
+
+            event.preventDefault();
+
+            action();
+        });
+
+        button.addEventListener(
+            "contextmenu",
+            event => event.preventDefault()
+        );
 
         return button;
-
     }
 
 
     // ======================================
-    // EVENTOS TACTILES
+    // CRUCETA
     // ======================================
 
-    function bindMobileButton(button) {
+    const controls = document.createElement("section");
 
-        button.addEventListener(
+    controls.id = "mobile-controls";
 
-            "click",
+    const dpad = document.createElement("div");
 
-            function (event) {
+    dpad.className = "mobile-dpad";
 
-                event.preventDefault();
+    const directions = [
+        ["↑", "Arriba", "mobile-up", 0, -1],
+        ["←", "Izquierda", "mobile-left", -1, 0],
+        ["→", "Derecha", "mobile-right", 1, 0],
+        ["↓", "Abajo", "mobile-down", 0, 1]
+    ];
 
-                const action =
+    directions.forEach(data => {
 
-                    button.dataset.action;
-
-                const key = MOBILE_KEYS[action];
-
-                if (key === undefined) return;
-
-                if (!mobileGameActive()) return;
-
-                sendMobileKey(key);
-
-            }
-
-        );
-
-        button.addEventListener(
-
-            "pointerdown",
-
-            function () {
-
-                button.classList.add("pressed");
-
-            }
-
-        );
-
-        function releaseButton() {
-
-            button.classList.remove("pressed");
-
-        }
-
-        button.addEventListener(
-
-            "pointerup",
-
-            releaseButton
-
-        );
-
-        button.addEventListener(
-
-            "pointercancel",
-
-            releaseButton
-
-        );
-
-        button.addEventListener(
-
-            "pointerleave",
-
-            releaseButton
-
-        );
-
-        button.addEventListener(
-
-            "contextmenu",
-
-            function (event) {
-
-                event.preventDefault();
-
-            }
-
-        );
-
-    }
-
-
-    // ======================================
-    // CREAR CRUCETA DE MOVIMIENTO
-    // ======================================
-
-    function createDpad() {
-
-        const dpad =
-
-            document.createElement("div");
-
-        dpad.className = "mobile-dpad";
-
-        const directions = [
-
-            ["↑", "up", "mobile-up", "Arriba"],
-
-            ["←", "left", "mobile-left", "Izquierda"],
-
-            ["•", "wait", "mobile-wait", "Esperar"],
-
-            ["→", "right", "mobile-right", "Derecha"],
-
-            ["↓", "down", "mobile-down", "Abajo"]
-
-        ];
-
-        directions.forEach(function (data) {
-
-            const button = createMobileButton(
-
+        dpad.appendChild(
+            makeButton(
                 data[0],
-
                 data[1],
-
                 data[2],
+                () => manualMove(data[3], data[4])
+            )
+        );
+    });
 
-                data[3]
+    dpad.appendChild(
+        makeButton(
+            "•",
+            "Esperar turno",
+            "mobile-wait",
+            () => {
+                if (canMove()) sendKey(" ");
+            }
+        )
+    );
 
+    controls.appendChild(dpad);
+
+
+    // ======================================
+    // HABILIDADES Y ACCIONES
+    // ======================================
+
+    const actions = document.createElement("div");
+
+    actions.className = "mobile-actions";
+
+    const abilityButtons = {};
+
+    ["q", "e", "r"].forEach(key => {
+
+        const button = makeButton(
+            key.toUpperCase(),
+            "Habilidad",
+            "mobile-action",
+            () => {
+
+                if (canMove()) {
+
+                    activateOriginalButton(
+                        "ability-" + key
+                    );
+                }
+            }
+        );
+
+        abilityButtons[key] = button;
+
+        actions.appendChild(button);
+    });
+
+    actions.appendChild(
+        makeButton(
+            "▣",
+            "Mochila",
+            "mobile-action",
+            () => activateOriginalButton(
+                "open-inventory"
+            )
+        )
+    );
+
+    actions.appendChild(
+        makeButton(
+            "✚",
+            "Curación",
+            "mobile-action",
+            () => {
+
+                if (canMove()) {
+
+                    activateOriginalButton(
+                        "quick-heal"
+                    );
+                }
+            }
+        )
+    );
+
+    actions.appendChild(
+        makeButton(
+            "↓",
+            "Recoger",
+            "mobile-action",
+            () => {
+
+                if (canMove()) sendKey("f");
+            }
+        )
+    );
+
+    controls.appendChild(actions);
+
+    screen.after(controls);
+
+
+    // ======================================
+    // ACTUALIZAR ICONOS DE HABILIDADES
+    // ======================================
+
+    function updateAbilityButtons() {
+
+        ["q", "e", "r"].forEach(key => {
+
+            const button = abilityButtons[key];
+
+            const original = get("ability-" + key);
+
+            const icon = button.querySelector("span");
+
+            const label = button.querySelector("small");
+
+            icon.textContent = readText(
+                "icon-" + key,
+                key.toUpperCase()
             );
 
-            bindMobileButton(button);
+            const name = readText(
+                "name-" + key,
+                "Habilidad"
+            );
 
-            dpad.appendChild(button);
+            const cooldown = readText(
+                "cooldown-" + key,
+                ""
+            );
 
+            button.disabled = Boolean(
+                original && original.disabled
+            );
+
+            label.textContent = button.disabled && cooldown
+                ? cooldown
+                : name;
         });
-
-        return dpad;
-
     }
 
 
     // ======================================
-    // CREAR BOTONES DE ACCION
+    // REGISTRO DE COMBATE COMPACTO
     // ======================================
 
-    function createMobileActions() {
+    const combatMessage = document.createElement("div");
 
-        const actions =
+    combatMessage.id = "mobile-combat-message";
 
-            document.createElement("div");
+    controls.after(combatMessage);
 
-        actions.className = "mobile-actions";
+    function updateCombatMessage() {
 
-        const buttons = [
+        const log = get("combat-log");
 
-            ["Q", "abilityQ", "Habilidad 1"],
+        if (!log) return;
 
-            ["E", "abilityE", "Habilidad 2"],
+        const entry = log.lastElementChild;
 
-            ["R", "abilityR", "Habilidad 3"],
+        if (entry) {
 
-            ["I", "inventory", "Mochila"],
-
-            ["H", "heal", "Curación"],
-
-            ["F", "pickup", "Recoger"]
-
-        ];
-
-        buttons.forEach(function (data) {
-
-            const button = createMobileButton(
-
-                data[0],
-
-                data[1],
-
-                "mobile-action",
-
-                data[2]
-
-            );
-
-            bindMobileButton(button);
-
-            actions.appendChild(button);
-
-        });
-
-        return actions;
-
-    }
-
-
-    // ======================================
-    // PANTALLA COMPLETA
-    // ======================================
-
-    function createFullscreenButton() {
-
-        const root = document.documentElement;
-
-        if (
-
-            !root.requestFullscreen &&
-
-            !root.webkitRequestFullscreen
-
-        ) {
-
-            return null;
-
+            combatMessage.textContent =
+                entry.textContent;
         }
+    }
 
-        const button =
 
-            document.createElement("button");
+    // ======================================
+    // DETECTAR TIPO DE PANTALLA
+    // ======================================
 
-        button.type = "button";
+    function updateResponsiveMode() {
 
-        button.className = "mobile-fullscreen";
+        const compact = window.innerWidth <= 650;
 
-        button.textContent = "Pantalla completa";
+        const touchScreen = window.matchMedia(
+            "(any-pointer: coarse)"
+        ).matches;
 
-        button.addEventListener(
+        const mobileLandscape = (
+            touchScreen &&
+            window.innerHeight <= 600
+        );
 
-            "click",
+        mobileMode = compact || mobileLandscape;
 
-            async function () {
+        document.body.classList.toggle(
+            "mobile-mode",
+            mobileMode
+        );
 
-                try {
+        const minimap = get("ui-minimap-panel");
 
-                    const fullscreenElement =
+        if (minimap) {
 
-                        document.fullscreenElement ||
+            if (!minimapHome) {
 
-                        document.webkitFullscreenElement;
+                minimapHome = minimap.parentNode;
 
-                    if (!fullscreenElement) {
+                minimapNext = minimap.nextSibling;
+            }
 
-                        if (root.requestFullscreen) {
+            if (mobileMode) {
 
-                            await root.requestFullscreen();
+                screen.appendChild(minimap);
 
-                        } else if (
+            } else if (minimapHome) {
 
-                            root.webkitRequestFullscreen
+                if (
+                    minimapNext &&
+                    minimapNext.parentNode === minimapHome
+                ) {
 
-                        ) {
-
-                            root.webkitRequestFullscreen();
-
-                        }
-
-                    } else {
-
-                        if (document.exitFullscreen) {
-
-                            await document.exitFullscreen();
-
-                        } else if (
-
-                            document.webkitExitFullscreen
-
-                        ) {
-
-                            document.webkitExitFullscreen();
-
-                        }
-
-                    }
-
-                } catch (error) {
-
-                    console.warn(
-
-                        "Pantalla completa no disponible.",
-
-                        error
-
+                    minimapHome.insertBefore(
+                        minimap,
+                        minimapNext
                     );
 
-                }
+                } else {
 
+                    minimapHome.appendChild(minimap);
+                }
+            }
+        }
+
+        if (!mobileMode) {
+
+            statsPanel.hidden = true;
+        }
+
+        configureCamera();
+
+        cancelRoute();
+
+        if (gameIsActive()) {
+
+            render();
+        }
+    }
+
+    window.addEventListener(
+        "resize",
+        updateResponsiveMode
+    );
+
+
+    // ======================================
+    // CANCELAR RUTA CON ACCIONES MANUALES
+    // ======================================
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            const keys = [
+                "w", "a", "s", "d",
+                "arrowup", "arrowdown",
+                "arrowleft", "arrowright",
+                "q", "e", "r",
+                "i", "h", "f",
+                " ", "escape"
+            ];
+
+            if (
+                keys.includes(
+                    event.key.toLowerCase()
+                )
+            ) {
+
+                cancelRoute();
             }
 
-        );
-
-        function updateFullscreenLabel() {
-
-            button.textContent =
-
-                document.fullscreenElement ||
-
-                document.webkitFullscreenElement
-
-                    ? "Salir de pantalla completa"
-
-                    : "Pantalla completa";
-
-        }
-
-        document.addEventListener(
-
-            "fullscreenchange",
-
-            updateFullscreenLabel
-
-        );
-
-        document.addEventListener(
-
-            "webkitfullscreenchange",
-
-            updateFullscreenLabel
-
-        );
-
-        return button;
-
-    }
-
-
-    // ======================================
-    // CONSTRUIR INTERFAZ TACTIL
-    // ======================================
-
-    function buildMobileControls() {
-
-        if (
-
-            document.getElementById(
-
-                "mobile-controls"
-
-            )
-
-        ) {
-
-            return;
-
-        }
-
-        const container =
-
-            document.getElementById(
-
-                "game-container"
-
-            );
-
-        if (!container) {
-
-            console.warn(
-
-                "No se encontró game-container."
-
-            );
-
-            return;
-
-        }
-
-        const stage =
-
-            document.getElementById("ui-stage") ||
-
-            container;
-
-        const controls =
-
-            document.createElement("section");
-
-        controls.id = "mobile-controls";
-
-        controls.className = "mobile-controls";
-
-        const title =
-
-            document.createElement("h3");
-
-        title.className = "mobile-controls-title";
-
-        title.textContent = "CONTROLES TÁCTILES";
-
-        controls.appendChild(title);
-
-        const layout =
-
-            document.createElement("div");
-
-        layout.className = "mobile-control-layout";
-
-        layout.appendChild(createDpad());
-
-        layout.appendChild(createMobileActions());
-
-        controls.appendChild(layout);
-
-        const fullscreen =
-
-            createFullscreenButton();
-
-        if (fullscreen) {
-
-            controls.appendChild(fullscreen);
-
-        }
-
-        const log =
-
-            stage.querySelector(".game-message");
-
-        if (log && log.parentNode === stage) {
-
-            stage.insertBefore(controls, log);
-
-        } else {
-
-            stage.appendChild(controls);
-
-        }
-
-    }
-
-
-    // ======================================
-    // TOCAR CASILLAS DEL MAPA
-    // ======================================
-
-    function enableTouchMovement() {
-
-        const gameCanvas =
-
-            document.getElementById("game");
-
-        if (!gameCanvas) return;
-
-        gameCanvas.addEventListener(
-
-            "pointerup",
-
-            function (event) {
-
-                if (
-
-                    event.pointerType !== "touch" &&
-
-                    event.pointerType !== "pen"
-
-                ) {
-
-                    return;
-
-                }
-
-                if (!mobileGameActive()) return;
-
-                if (
-
-                    typeof inventoryOpen !== "undefined" &&
-
-                    inventoryOpen
-
-                ) {
-
-                    return;
-
-                }
-
-                const bounds =
-
-                    gameCanvas.getBoundingClientRect();
-
-                if (
-
-                    bounds.width <= 0 ||
-
-                    bounds.height <= 0
-
-                ) {
-
-                    return;
-
-                }
-
-                const logicalWidth =
-
-                    COLS * TILE_SIZE;
-
-                const logicalHeight =
-
-                    ROWS * TILE_SIZE;
-
-                const logicalX =
-
-                    (event.clientX - bounds.left) *
-
-                    logicalWidth / bounds.width;
-
-                const logicalY =
-
-                    (event.clientY - bounds.top) *
-
-                    logicalHeight / bounds.height;
-
-                const tileX =
-
-                    Math.floor(logicalX / TILE_SIZE);
-
-                const tileY =
-
-                    Math.floor(logicalY / TILE_SIZE);
-
-                if (
-
-                    tileX < 0 ||
-
-                    tileY < 0 ||
-
-                    tileX >= COLS ||
-
-                    tileY >= ROWS
-
-                ) {
-
-                    return;
-
-                }
-
-                const dx = tileX - player.x;
-
-                const dy = tileY - player.y;
-
-                // Solo casillas adyacentes.
-                // No permite teletransportarse.
-
-                if (
-
-                    Math.abs(dx) +
-
-                    Math.abs(dy) !== 1
-
-                ) {
-
-                    return;
-
-                }
-
-                if (dx === 1) {
-
-                    sendMobileKey("ArrowRight");
-
-                } else if (dx === -1) {
-
-                    sendMobileKey("ArrowLeft");
-
-                } else if (dy === 1) {
-
-                    sendMobileKey("ArrowDown");
-
-                } else if (dy === -1) {
-
-                    sendMobileKey("ArrowUp");
-
-                }
-
+            if (
+                event.key === "Escape" &&
+                !statsPanel.hidden
+            ) {
+
+                statsPanel.hidden = true;
             }
+        },
+        true
+    );
 
+    document.addEventListener(
+        "click",
+        event => {
+
+            const button = event.target.closest(
+                "#open-inventory, " +
+                "#quick-heal, " +
+                "#ability-q, " +
+                "#ability-e, " +
+                "#ability-r, " +
+                "#new-game, " +
+                "#return-menu"
+            );
+
+            if (button) cancelRoute();
+        },
+        true
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+
+            if (document.hidden) {
+
+                cancelRoute();
+            }
+        }
+    );
+
+
+    // ======================================
+    // INTEGRACION CON RENDER ORIGINAL
+    // ======================================
+
+    const originalRender = render;
+
+    render = function (...args) {
+
+        const result = originalRender.apply(
+            this,
+            args
         );
 
+        if (!gameIsActive()) {
+
+            cancelRoute();
+
+            return result;
+        }
+
+        if (mobileMode) {
+
+            drawCamera();
+
+            updateMobileHUD();
+
+            updateCombatMessage();
+
+        } else if (route.length) {
+
+            // Mostrar la ruta tambien en PC.
+
+            ctx.save();
+
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+            drawRoute(
+                ctx,
+                sourceCanvas.width / COLS,
+                sourceCanvas.height / ROWS,
+                0,
+                0
+            );
+
+            ctx.restore();
+        }
+
+        return result;
+    };
+
+
+    // ======================================
+    // ACTUALIZAR INTERFAZ PERIODICAMENTE
+    // ======================================
+
+    let lastFrame = 0;
+
+    function mobileFrame(timestamp) {
+
+        requestAnimationFrame(mobileFrame);
+
+        if (timestamp - lastFrame < 50) return;
+
+        lastFrame = timestamp;
+
+        if (!gameIsActive()) {
+
+            if (route.length) cancelRoute();
+
+            return;
+        }
+
+        if (inventoryIsOpen() && route.length) {
+
+            cancelRoute();
+        }
+
+        if (mobileMode) {
+
+            drawCamera();
+
+            updateMobileHUD();
+
+            updateCombatMessage();
+        }
     }
 
 
     // ======================================
-    // ACTUALIZAR NUMERO DE VERSION
+    // ACTUALIZAR VERSION
     // ======================================
 
-    function updateMobileVersion() {
+    document.querySelectorAll(".version").forEach(
+        element => {
 
-        document.querySelectorAll(".version")
-
-            .forEach(function (element) {
-
-                element.textContent =
-
-                    "Versión " +
-
-                    MOBILE_VERSION +
-
-                    " - Pixel Realms";
-
-            });
-
-    }
+            element.textContent =
+                "Versión " +
+                CONFIG.version +
+                " - Pixel Realms";
+        }
+    );
 
 
     // ======================================
     // INICIALIZAR
     // ======================================
 
-    buildMobileControls();
+    updateResponsiveMode();
 
-    enableTouchMovement();
-
-    updateMobileVersion();
+    requestAnimationFrame(mobileFrame);
 
     console.log(
-
-        "Hlidskjalf v1.4.1: controles móviles cargados."
-
+        "Hlidskjalf v1.4.2: cámara y pathfinding cargados."
     );
 
 })();
