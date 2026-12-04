@@ -1,0 +1,278 @@
+
+/* =====================================
+   HLIDSKJALF: PIXEL REALMS
+   INVENTARIO - VERSION 0.8
+   ===================================== */
+
+.gold-text,
+.gold-text span {
+    color: #e1b65f;
+}
+
+/* PANEL PRINCIPAL */
+
+.inventory-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 16px;
+    gap: 12px;
+
+    background: rgba(8, 12, 19, 0.98);
+    border: 2px solid #a99567;
+
+    overflow-y: auto;
+
+    scrollbar-color: #414b5c #141820;
+}
+
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.inventory-header h2 {
+    color: #c8ad78;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.inventory-header p {
+    color: #8994a5;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
+#close-inventory {
+    padding: 8px 12px;
+    color: #d77979;
+}
+
+/* EQUIPAMIENTO */
+
+.equipment {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.equipment-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+    padding: 10px;
+
+    background: #141820;
+    border: 1px solid #414b5c;
+}
+
+.equipment-item span {
+    color: #8994a5;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+}
+
+.equipment-item strong {
+    color: #c8ad78;
+    font-size: 0.85rem;
+}
+
+.equipment-item small {
+    color: #79c995;
+    font-size: 0.65rem;
+}
+
+/* CUADRICULA DE 20 ESPACIOS */
+
+#inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.inventory-slot {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 42px;
+    padding: 4px;
+
+    background: #141820;
+    border: 1px solid #343e4c;
+
+    transition: background 0.15s,
+                border-color 0.15s;
+}
+
+.inventory-slot:hover {
+    background: #242d3b;
+    border-color: #c8ad78;
+}
+
+.inventory-slot.selected {
+    background: #30291c;
+    border-color: #e1b65f;
+
+    box-shadow: inset 0 0 8px
+                rgba(225, 182, 95, 0.15);
+}
+
+.inventory-slot.empty {
+    background: #0d1118;
+}
+
+.inventory-slot canvas {
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    background: transparent;
+
+    image-rendering: pixelated;
+}
+
+.item-quantity {
+    position: absolute;
+
+    right: 5px;
+    bottom: 3px;
+
+    color: #e0e4eb;
+    font-family: monospace;
+    font-size: 0.7rem;
+
+    text-shadow: 1px 1px #000;
+}
+
+/* INFORMACION DEL OBJETO */
+
+#item-details {
+    padding: 10px;
+
+    background: #141820;
+    border: 1px solid #414b5c;
+}
+
+#item-name {
+    color: #c8ad78;
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+#item-description {
+    color: #8994a5;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.item-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.item-actions button {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.75rem;
+}
+
+.item-actions button:disabled {
+    opacity: 0.35;
+}
+
+#drop-item {
+    color: #d77979;
+}
+
+.inventory-help {
+    color: #566171;
+    font-size: 0.65rem;
+    text-align: center;
+}
+
+/* ACCIONES RAPIDAS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.quick-actions button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px;
+    font-size: 0.8rem;
+}
+
+.quick-actions span {
+    color: #8994a5;
+    font-family: monospace;
+}
+
+#quick-heal {
+    color: #e77878;
+}
+
+#quick-heal:disabled {
+    opacity: 0.4;
+}
+
+/* REGISTRO DE OBJETOS */
+
+.log-loot {
+    color: #e1b65f;
+}
+
+.log-heal {
+    color: #79c995;
+}
+
+.log-equipment {
+    color: #b6a0e3;
+}
+
+/* ADAPTACION A PANTALLAS PEQUEÑAS */
+
+@media (max-width: 480px) {
+
+    .inventory-panel {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .inventory-header h2 {
+        font-size: 1rem;
+    }
+
+    .inventory-slot {
+        min-height: 34px;
+    }
+
+    .inventory-slot canvas {
+        width: 26px;
+        height: 26px;
+    }
+
+    .equipment-item {
+        padding: 6px;
+    }
+
+    .quick-actions button {
+        font-size: 0.7rem;
+    }
+}

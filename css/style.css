@@ -1,0 +1,420 @@
+
+:root {
+    --background: #080a0f;
+    --panel: #141820;
+    --border: #414b5c;
+    --gold: #c8ad78;
+    --text: #e0e4eb;
+    --secondary: #8994a5;
+    --health: #b94b48;
+    --experience: #649ed1;
+    --thunder: #79cfff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+#game-container {
+    width: 644px;
+    max-width: 100%;
+}
+
+/* ENCABEZADO */
+
+.game-header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.game-header h1 {
+    color: var(--gold);
+    font-size: 2.2rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+.game-header p {
+    color: var(--secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+}
+
+/* HUD */
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.player-info {
+    width: 220px;
+    max-width: 55%;
+}
+
+.player-info h2 {
+    color: var(--gold);
+    font-size: 1.3rem;
+    margin-bottom: 3px;
+}
+
+.player-info p {
+    color: var(--secondary);
+    font-size: 0.8rem;
+}
+
+.health-bar,
+.experience-bar {
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.health-bar {
+    height: 11px;
+    background: #301b20;
+    border: 1px solid #65353a;
+}
+
+#health-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--health);
+    transition: width 0.2s;
+}
+
+.experience-bar {
+    height: 7px;
+    background: #1c2938;
+    border: 1px solid #354b65;
+}
+
+#experience-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--experience);
+    transition: width 0.2s;
+}
+
+#health-text,
+#experience-text {
+    margin-top: 4px;
+    font-size: 0.7rem;
+}
+
+.game-stats {
+    text-align: right;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.game-stats span {
+    color: var(--gold);
+}
+
+/* EXPLORACION */
+
+.exploration {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.exploration-info {
+    display: flex;
+    justify-content: space-between;
+    color: var(--secondary);
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+}
+
+#exploration-text {
+    color: var(--gold);
+}
+
+.exploration-bar {
+    height: 5px;
+    background: #292b2e;
+    overflow: hidden;
+}
+
+#exploration-fill {
+    height: 100%;
+    width: 0%;
+    background: #c8ad78;
+    transition: width 0.3s;
+}
+
+/* PANTALLA DEL JUEGO */
+
+.game-screen {
+    position: relative;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #05070a;
+    border: 2px solid var(--border);
+    image-rendering: pixelated;
+}
+
+/* BOTONES */
+
+button {
+    background: #242d3b;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: #374354;
+    border-color: var(--gold);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* HABILIDADES */
+
+.abilities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.ability {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 12px 5px;
+    gap: 5px;
+    background: #161d28;
+}
+
+.ability-key {
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    padding: 3px 6px;
+    background: #080a0f;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: monospace;
+    font-size: 0.75rem;
+}
+
+.ability-icon {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+.thunder-icon {
+    color: #79cfff;
+    text-shadow: 0 0 12px #378de0;
+}
+
+.hammer-icon {
+    color: #c2cbd8;
+}
+
+.strength-icon {
+    color: #e1b65f;
+    text-shadow: 0 0 10px #a67b28;
+}
+
+.ability strong {
+    font-size: 0.8rem;
+}
+
+.ability small {
+    color: #79c995;
+    font-size: 0.7rem;
+}
+
+.ability:disabled {
+    opacity: 0.45;
+}
+
+.ability:disabled small {
+    color: var(--secondary);
+}
+
+#buff-status {
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid #80632d;
+    background: #292315;
+    color: #e1b65f;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+/* REGISTRO DE COMBATE */
+
+.game-message {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.game-message h3 {
+    color: var(--gold);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+#combat-log {
+    height: 90px;
+    overflow-y: auto;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    scrollbar-color: #414b5c #141820;
+}
+
+.log-entry {
+    color: var(--secondary);
+}
+
+.log-attack {
+    color: #e0c58b;
+}
+
+.log-damage {
+    color: #e77878;
+}
+
+.log-success {
+    color: #79c995;
+}
+
+.log-critical {
+    color: #ffb347;
+    font-weight: bold;
+}
+
+.log-level {
+    color: #7dbbff;
+    font-weight: bold;
+}
+
+.log-ability {
+    color: #79cfff;
+    font-weight: bold;
+}
+
+/* PANTALLA DE MUERTE */
+
+.game-over {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 15, 0.94);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    gap: 18px;
+}
+
+.game-over h2 {
+    color: #c34b4b;
+    font-size: 2.5rem;
+    letter-spacing: 5px;
+}
+
+.game-over p {
+    color: var(--secondary);
+    font-size: 0.9rem;
+}
+
+/* CONTROLES */
+
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.game-footer p {
+    color: var(--secondary);
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.version {
+    text-align: center;
+    color: #566171;
+    font-size: 0.7rem;
+    margin-top: 15px;
+}
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .game-header h1 {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+    }
+
+    .game-over h2 {
+        font-size: 1.5rem;
+    }
+
+    .game-footer {
+        justify-content: center;
+    }
+
+    .ability strong {
+        font-size: 0.7rem;
+    }
+}

@@ -1,0 +1,282 @@
+
+/* ==========================================
+   HLIDSKJALF: PIXEL REALMS
+   VERSION 0.9 - CHARACTER SELECTION
+   ========================================== */
+
+.main-menu,
+.character-selection {
+    width: 720px;
+    max-width: 100%;
+    text-align: center;
+}
+
+/* MENU PRINCIPAL */
+
+.main-menu {
+    padding: 40px 25px;
+    background: radial-gradient(
+        ellipse at top,
+        #202a38,
+        #0d1118 55%,
+        #080a0f
+    );
+    border: 1px solid #414b5c;
+}
+
+.menu-rune {
+    color: #c8ad78;
+    font-size: 5rem;
+    text-shadow: 0 0 30px #a9956744;
+    margin-bottom: 15px;
+}
+
+.menu-subtitle {
+    color: #8994a5;
+    font-size: 0.7rem;
+    letter-spacing: 6px;
+}
+
+.main-menu h1 {
+    color: #c8ad78;
+    font-size: clamp(2rem, 7vw, 3.8rem);
+    letter-spacing: 5px;
+    margin-top: 10px;
+}
+
+.main-menu h2 {
+    color: #8994a5;
+    font-size: 1rem;
+    font-weight: normal;
+    letter-spacing: 10px;
+    margin-top: 8px;
+}
+
+.menu-divider {
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #c8ad78,
+        transparent
+    );
+    margin: 30px auto;
+}
+
+.menu-story {
+    max-width: 440px;
+    margin: auto;
+    color: #8994a5;
+    font-size: 0.9rem;
+    line-height: 1.9;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 300px;
+    margin: 35px auto;
+}
+
+.menu-buttons button {
+    padding: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: #141820;
+}
+
+.menu-buttons button:hover {
+    background: #30291c;
+}
+
+#start-adventure {
+    border-color: #a99567;
+    color: #e1c78d;
+}
+
+#menu-information {
+    white-space: pre-line;
+    color: #8994a5;
+    line-height: 1.8;
+    font-size: 0.85rem;
+    padding: 15px;
+    background: #141820;
+    border: 1px solid #414b5c;
+}
+
+/* SELECCION */
+
+.selection-header {
+    margin-bottom: 25px;
+}
+
+.selection-header p {
+    color: #8994a5;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+}
+
+.selection-header h1 {
+    color: #c8ad78;
+    font-size: 2rem;
+    margin-top: 10px;
+}
+
+#character-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.character-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 5px;
+    background: #141820;
+    border: 1px solid #414b5c;
+    min-width: 0;
+}
+
+.character-card.selected {
+    border-color: #c8ad78;
+    background: #29251c;
+    box-shadow: inset 0 0 20px #c8ad7815;
+}
+
+.character-card canvas {
+    width: 64px;
+    height: 64px;
+    background: transparent;
+    border: none;
+    image-rendering: pixelated;
+}
+
+.character-card strong {
+    font-size: 0.95rem;
+}
+
+.character-card small {
+    color: #8994a5;
+    font-size: 0.65rem;
+}
+
+/* INFORMACION DEL PERSONAJE */
+
+#character-details {
+    margin-top: 15px;
+    padding: 20px;
+    background: #141820;
+    border: 1px solid #414b5c;
+    text-align: left;
+}
+
+.character-title {
+    color: #c8ad78;
+    font-size: 1.4rem;
+    margin-bottom: 5px;
+}
+
+.character-weapon {
+    color: #79cfff;
+    font-size: 0.85rem;
+}
+
+.character-description {
+    color: #8994a5;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 15px 0;
+}
+
+.character-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.character-stat {
+    padding: 12px 5px;
+    text-align: center;
+    background: #0d1118;
+    border: 1px solid #343e4c;
+}
+
+.character-stat span {
+    display: block;
+    color: #8994a5;
+    font-size: 0.7rem;
+    margin-bottom: 5px;
+}
+
+.character-stat strong {
+    color: #c8ad78;
+    font-size: 1.2rem;
+}
+
+.character-powers {
+    margin-top: 15px;
+}
+
+.character-power {
+    padding: 10px 0;
+    border-top: 1px solid #343e4c;
+}
+
+.character-power strong {
+    color: #c8ad78;
+    font-size: 0.85rem;
+}
+
+.character-power p {
+    color: #8994a5;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+.selection-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#confirm-character {
+    border-color: #c8ad78;
+    background: #30291c;
+    flex: 1;
+}
+
+.game-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.ability-icon {
+    color: var(--god-color, #79cfff);
+    text-shadow: 0 0 10px var(--god-color, #79cfff);
+}
+
+@media (max-width: 520px) {
+
+    #character-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .character-card canvas {
+        width: 48px;
+        height: 48px;
+    }
+
+    .character-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-menu h2 {
+        letter-spacing: 5px;
+    }
+}

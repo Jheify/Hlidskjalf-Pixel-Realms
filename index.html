@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Hlidskjalf: Pixel Realms</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="stylesheet" href="css/characters.css">
+    <link rel="stylesheet" href="css/dungeon.css">
+
+</head>
+
+<body>
+
+    <!-- MENU PRINCIPAL -->
+
+    <section id="main-menu" class="main-menu">
+
+        <div class="menu-rune">ᛟ</div>
+
+        <p class="menu-subtitle">
+            LOS NUEVE REINOS
+        </p>
+
+        <h1>HLIDSKJALF</h1>
+        <h2>PIXEL REALMS</h2>
+
+        <div class="menu-divider"></div>
+
+        <p class="menu-story">
+
+            El Fimbulvetr ha comenzado.
+            Los muertos despiertan y las raíces
+            de Yggdrasil se estremecen.
+            El destino de los nueve reinos
+            está en manos de los dioses.
+
+        </p>
+
+        <div class="menu-buttons">
+
+            <button id="start-adventure">
+                Comenzar aventura
+            </button>
+
+            <button id="show-controls">
+                Controles
+            </button>
+
+            <button id="show-credits">
+                Créditos
+            </button>
+
+        </div>
+
+        <p id="menu-information" hidden></p>
+
+        <p class="version">
+            Versión 1.1 - Pixel Realms
+        </p>
+
+    </section>
+
+
+    <!-- SELECCION DE PERSONAJES -->
+
+    <section id="character-selection"
+             class="character-selection"
+             hidden>
+
+        <header class="selection-header">
+
+            <p>EL DESTINO DE YGGDRASIL</p>
+
+            <h1>Elige tu dios</h1>
+
+        </header>
+
+        <div id="character-grid"></div>
+
+        <div id="character-details"></div>
+
+        <div class="selection-actions">
+
+            <button id="back-menu">
+                Volver
+            </button>
+
+            <button id="confirm-character">
+                Iniciar aventura
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- VIDEOJUEGO -->
+
+    <main id="game-container" hidden>
+
+        <header class="game-header">
+
+            <h1>Hlidskjalf</h1>
+            <p>Pixel Realms</p>
+
+        </header>
+
+
+        <!-- ESTADISTICAS -->
+
+        <section class="hud">
+
+            <div class="player-info">
+
+                <h2 id="player-name">Thor</h2>
+
+                <p>
+
+                    <span id="player-weapon">
+                        Mjölnir
+                    </span>
+
+                    | Nivel <span id="level">1</span>
+
+                </p>
+
+                <div class="health-bar">
+                    <div id="health-fill"></div>
+                </div>
+
+                <p id="health-text">100 / 100 HP</p>
+
+                <div class="experience-bar">
+                    <div id="experience-fill"></div>
+                </div>
+
+                <p id="experience-text">0 / 45 EXP</p>
+
+            </div>
+
+            <div class="game-stats">
+
+                <p>
+                    Midgard - Piso
+                    <span id="floor">1</span> / 5
+                </p>
+
+                <p>
+                    Turnos: <span id="turns">0</span>
+                </p>
+
+                <p>
+                    Enemigos visibles:
+                    <span id="enemy-count">0</span>
+                </p>
+
+                <p>
+                    Ataque: <span id="attack">15</span>
+                </p>
+
+                <p>
+                    Defensa: <span id="defense">10</span>
+                </p>
+
+                <p>
+                    Bajas: <span id="kills">0</span>
+                </p>
+
+                <p class="gold-text">
+                    Oro: <span id="gold">0</span>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOMBRE DEL PISO -->
+
+        <p id="floor-title">
+            La entrada olvidada
+        </p>
+
+
+        <!-- EXPLORACION -->
+
+        <section class="exploration">
+
+            <div class="exploration-info">
+
+                <span>
+                    Exploración de la mazmorra
+                </span>
+
+                <span id="exploration-text">
+                    0%
+                </span>
+
+            </div>
+
+            <div class="exploration-bar">
+
+                <div id="exploration-fill"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BARRA DEL JEFE -->
+
+        <section id="boss-hud" hidden>
+
+            <strong>REY DRAUGR</strong>
+
+            <span id="boss-health">
+                240 / 240 HP
+            </span>
+
+            <div class="boss-track">
+
+                <div id="boss-fill"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PANTALLA DE JUEGO -->
+
+        <div class="game-screen">
+
+            <canvas id="game"
+                    width="640"
+                    height="480">
+            </canvas>
+
+
+            <!-- DERROTA -->
+
+            <div id="game-over"
+                 class="game-over"
+                 hidden>
+
+                <h2>HAS CAÍDO</h2>
+
+                <p>
+                    El destino de los dioses
+                    aún no está escrito.
+                </p>
+
+                <p id="death-stats"></p>
+
+                <button id="restart-game">
+                    Volver a intentarlo
+                </button>
+
+                <button id="death-menu">
+                    Menú principal
+                </button>
+
+            </div>
+
+
+            <!-- VICTORIA -->
+
+            <section id="victory-panel"
+                     class="game-over"
+                     hidden>
+
+                <h2>VICTORIA</h2>
+
+                <p>
+                    Las catacumbas han sido liberadas.
+                </p>
+
+                <p id="victory-stats"></p>
+
+                <button id="victory-menu">
+                    Menú principal
+                </button>
+
+            </section>
+
+
+            <!-- INVENTARIO -->
+
+            <section id="inventory-panel"
+                     class="inventory-panel"
+                     hidden>
+
+                <div class="inventory-header">
+
+                    <div>
+
+                        <h2>Inventario</h2>
+
+                        <p id="inventory-capacity">
+                            0 / 20 espacios
+                        </p>
+
+                    </div>
+
+                    <button id="close-inventory"
+                            aria-label="Cerrar inventario">
+                        X
+                    </button>
+
+                </div>
+
+
+                <div class="equipment">
+
+                    <div class="equipment-item">
+
+                        <span>ARTEFACTO DIVINO</span>
+
+                        <strong id="inventory-weapon">
+                            Mjölnir
+                        </strong>
+
+                        <small id="weapon-owner">
+                            Vinculada a Thor
+                        </small>
+
+                    </div>
+
+                    <div class="equipment-item">
+
+                        <span>ARMADURA</span>
+
+                        <strong id="equipped-armor">
+                            Sin armadura
+                        </strong>
+
+                        <small id="armor-defense">
+                            Defensa +0
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div id="inventory-grid"></div>
+
+
+                <div id="item-details">
+
+                    <h3 id="item-name">
+                        Selecciona un objeto
+                    </h3>
+
+                    <p id="item-description">
+                        Los objetos aparecerán en tu mochila.
+                    </p>
+
+                    <div class="item-actions">
+
+                        <button id="use-item" disabled>
+                            Utilizar
+                        </button>
+
+                        <button id="drop-item" disabled>
+                            Soltar
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <p class="inventory-help">
+                    Pulsa I o Escape para cerrar.
+                </p>
+
+            </section>
+
+        </div>
+
+
+        <!-- HABILIDADES -->
+
+        <section class="abilities">
+
+            <button class="ability" id="ability-q">
+
+                <span class="ability-key">Q</span>
+
+                <span class="ability-icon" id="icon-q">
+                    ϟ
+                </span>
+
+                <strong id="name-q">
+                    Ira del trueno
+                </strong>
+
+                <small id="cooldown-q">
+                    Disponible
+                </small>
+
+            </button>
+
+
+            <button class="ability" id="ability-e">
+
+                <span class="ability-key">E</span>
+
+                <span class="ability-icon" id="icon-e">
+                    ⚒
+                </span>
+
+                <strong id="name-e">
+                    Mjölnir
+                </strong>
+
+                <small id="cooldown-e">
+                    Disponible
+                </small>
+
+            </button>
+
+
+            <button class="ability" id="ability-r">
+
+                <span class="ability-key">R</span>
+
+                <span class="ability-icon" id="icon-r">
+                    ᛏ
+                </span>
+
+                <strong id="name-r">
+                    Megingjörð
+                </strong>
+
+                <small id="cooldown-r">
+                    Disponible
+                </small>
+
+            </button>
+
+        </section>
+
+
+        <div id="buff-status" hidden></div>
+
+
+        <!-- ACCIONES RAPIDAS -->
+
+        <section class="quick-actions">
+
+            <button id="open-inventory">
+
+                [I] Inventario
+
+                <span id="bag-count">0/20</span>
+
+            </button>
+
+            <button id="quick-heal">
+
+                [H] Hidromiel
+
+                <span id="potion-count">0</span>
+
+            </button>
+
+        </section>
+
+
+        <!-- REGISTRO DE COMBATE -->
+
+        <section class="game-message">
+
+            <h3>Registro de combate</h3>
+
+            <div id="combat-log"
+                 aria-live="polite">
+            </div>
+
+        </section>
+
+
+        <!-- CONTROLES -->
+
+        <footer class="game-footer">
+
+            <p>
+
+                WASD / Flechas: mover y atacar
+
+                <br>
+
+                Espacio: esperar | Q, E, R: habilidades
+
+                <br>
+
+                I: inventario | H: curación | F: recoger
+
+            </p>
+
+            <div class="game-buttons">
+
+                <button id="new-game">
+                    Nueva partida
+                </button>
+
+                <button id="return-menu">
+                    Menú
+                </button>
+
+            </div>
+
+        </footer>
+
+        <p class="version">
+            Versión 1.1 - Renovación gráfica
+        </p>
+
+    </main>
+
+
+    <!-- SCRIPTS: CARGAR UNA SOLA VEZ -->
+
+    <script src="js/game.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/characters.js"></script>
+    <script src="js/enemies.js"></script>
+    <script src="js/boss.js"></script>
+    <script src="js/traps.js"></script>
+    <script src="js/dungeon.js"></script>
+    <script src="js/sprites.js"></script>
+    <script src="js/environment.js"></script>
+    <script src="js/lighting.js"></script>
+</body>
+
+</html>

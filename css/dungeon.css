@@ -1,0 +1,52 @@
+
+/* ==========================================
+   HLIDSKJALF: PIXEL REALMS
+   VERSION 1.0 - DUNGEON
+   ========================================== */
+
+#floor-title {
+    color: #c8ad78;
+    text-align: center;
+    font-size: 0.85rem;
+    margin: 8px 0;
+    letter-spacing: 1px;
+}
+
+
+/* INTERFAZ DEL JEFE */
+
+#boss-hud {
+    background: #23151a;
+    border: 1px solid #b94b48;
+    padding: 10px;
+    margin-bottom: 8px;
+    color: #e77878;
+    font-size: 0.8rem;
+}
+
+#boss-health {
+    float: right;
+}
+
+.boss-track {
+    height: 9px;
+    background: #301b20;
+    margin-top: 8px;
+}
+
+#boss-fill {
+    height: 100%;
+    background: #b94b48;
+    width: 100%;
+}
+
+
+/* PANTALLA DE VICTORIA */
+
+#victory-panel {
+    z-index: 25;
+}
+
+#victory-panel h2 {
+    color: #e1b65f;
+}
