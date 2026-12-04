@@ -1,22 +1,20 @@
-
-// ==========================================
 // HLIDSKJALF: PIXEL REALMS
-// VERSION 0.9 - AWAKENING OF THE GODS
-// ==========================================
-
-
-// ESTADO DE PERSONAJES
+// CHARACTERS.JS - SELECCION RAPIDA
 
 let selectedGod = "thor";
 let activeGod = "thor";
 let gameScreen = "menu";
+
+const DOUBLE_TAP_DELAY = 500;
+
+let lastGodTap = null;
+let lastGodTapTime = 0;
 
 let divineEffects = {
     evasion: 0,
     protection: 0,
     regeneration: 0
 };
-
 
 // ==========================================
 // CATALOGO DE DIOSES
@@ -220,14 +218,11 @@ const GODS = {
     }
 };
 
-
 // ==========================================
 // SPRITES DE PERSONAJES
 // ==========================================
 
 function drawGodSprite(context, godId, x, y) {
-
-    const god = GODS[godId];
 
     context.save();
     context.translate(x, y);
@@ -240,8 +235,6 @@ function drawGodSprite(context, godId, x, y) {
     pixel(5, 28, 22, 3, "#171b23");
 
     switch (godId) {
-
-        // ODIN
 
         case "odin":
 
@@ -259,16 +252,11 @@ function drawGodSprite(context, godId, x, y) {
             pixel(10, 27, 5, 4, "#30333e");
             pixel(19, 27, 5, 4, "#30333e");
 
-            // Gungnir
-
             pixel(27, 4, 2, 26, "#986d43");
             pixel(25, 3, 6, 6, "#b4c5d3");
             pixel(27, 0, 2, 4, "#e0e4eb");
 
             break;
-
-
-        // THOR
 
         case "thor":
 
@@ -288,9 +276,6 @@ function drawGodSprite(context, godId, x, y) {
 
             break;
 
-
-        // LOKI
-
         case "loki":
 
             pixel(6, 8, 20, 20, "#244d3a");
@@ -306,8 +291,6 @@ function drawGodSprite(context, godId, x, y) {
             pixel(10, 27, 5, 4, "#292b32");
             pixel(20, 27, 5, 4, "#292b32");
 
-            // Dagas
-
             pixel(3, 12, 3, 11, "#b4c5d3");
             pixel(2, 22, 6, 2, "#a99567");
 
@@ -315,9 +298,6 @@ function drawGodSprite(context, godId, x, y) {
             pixel(25, 22, 6, 2, "#a99567");
 
             break;
-
-
-        // FREYJA
 
         case "freyja":
 
@@ -331,23 +311,16 @@ function drawGodSprite(context, godId, x, y) {
             pixel(9, 17, 16, 11, "#77516f");
             pixel(11, 18, 12, 3, "#a77d9d");
 
-            // Brisingamen
-
             pixel(12, 16, 10, 2, "#e1b65f");
             pixel(15, 18, 4, 4, "#ffe6a0");
 
             pixel(8, 26, 18, 4, "#563c56");
-
-            // Energia magica
 
             pixel(27, 10, 3, 8, "#e79ac9");
             pixel(25, 12, 7, 4, "#e79ac9");
             pixel(27, 12, 3, 4, "#ffffff");
 
             break;
-
-
-        // FREYR
 
         case "freyr":
 
@@ -363,8 +336,6 @@ function drawGodSprite(context, godId, x, y) {
             pixel(10, 27, 5, 4, "#59483d");
             pixel(20, 27, 5, 4, "#59483d");
 
-            // Espada viviente
-
             pixel(27, 2, 3, 20, "#e1b65f");
             pixel(28, 3, 1, 16, "#ffe6a0");
             pixel(24, 20, 8, 3, "#a99567");
@@ -376,12 +347,65 @@ function drawGodSprite(context, godId, x, y) {
     context.restore();
 }
 
+// ==========================================
+// SELECCION RAPIDA DE PERSONAJES
+// ==========================================
+
+function resetGodTap() {
+
+    lastGodTap = null;
+    lastGodTapTime = 0;
+}
+
+function selectGodCard(id) {
+
+    if (gameScreen !== "selection") return;
+
+    const now = performance.now();
+
+    const doubleTap =
+        lastGodTap === id &&
+        now - lastGodTapTime <= DOUBLE_TAP_DELAY;
+
+    selectedGod = id;
+
+    if (doubleTap) {
+
+        resetGodTap();
+
+        startAdventure();
+
+        return;
+    }
+
+    lastGodTap = id;
+    lastGodTapTime = now;
+
+    const cards = $("character-grid")
+        .querySelectorAll(".character-card");
+
+    cards.forEach(card => {
+
+        const selected = card.dataset.god === id;
+
+        card.classList.toggle("selected", selected);
+
+        card.setAttribute(
+            "aria-pressed",
+            String(selected)
+        );
+    });
+
+    renderCharacterDetails();
+}
 
 // ==========================================
-// MENU Y SELECCION
+// MENU PRINCIPAL
 // ==========================================
 
 function showMainMenu() {
+
+    resetGodTap();
 
     gameScreen = "menu";
 
@@ -394,8 +418,9 @@ function showMainMenu() {
     document.activeElement?.blur();
 }
 
-
 function showCharacterSelection() {
+
+    resetGodTap();
 
     gameScreen = "selection";
 
@@ -406,20 +431,36 @@ function showCharacterSelection() {
     renderCharacterSelection();
 }
 
+// ==========================================
+// TARJETAS DE PERSONAJES
+// ==========================================
 
 function renderCharacterSelection() {
 
     const grid = $("character-grid");
 
     grid.innerHTML = "";
+    grid.style.touchAction = "manipulation";
 
     for (const [id, god] of Object.entries(GODS)) {
 
         const card = document.createElement("button");
 
+        card.type = "button";
         card.className = "character-card";
+        card.dataset.god = id;
+
+        card.style.touchAction = "manipulation";
+        card.style.userSelect = "none";
+        card.style.webkitUserSelect = "none";
+
+        card.setAttribute(
+            "aria-pressed",
+            String(id === selectedGod)
+        );
 
         if (id === selectedGod) {
+
             card.classList.add("selected");
         }
 
@@ -446,11 +487,11 @@ function renderCharacterSelection() {
 
         card.append(sprite, name, role);
 
-        card.addEventListener("click", () => {
+        card.addEventListener("click", event => {
 
-            selectedGod = id;
+            event.preventDefault();
 
-            renderCharacterSelection();
+            selectGodCard(id);
         });
 
         grid.appendChild(card);
@@ -459,6 +500,9 @@ function renderCharacterSelection() {
     renderCharacterDetails();
 }
 
+// ==========================================
+// DETALLES DEL PERSONAJE
+// ==========================================
 
 function renderCharacterDetails() {
 
@@ -528,7 +572,6 @@ function renderCharacterDetails() {
     `;
 }
 
-
 // ==========================================
 // INICIAR AVENTURA
 // ==========================================
@@ -536,6 +579,8 @@ function renderCharacterDetails() {
 const baseNewGame = newGame;
 
 function startAdventure() {
+
+    resetGodTap();
 
     activeGod = selectedGod;
     gameScreen = "playing";
@@ -609,7 +654,6 @@ function startAdventure() {
     render();
 }
 
-
 // ==========================================
 // FUNCIONES DE COMBATE DIVINO
 // ==========================================
@@ -626,7 +670,6 @@ function divineTargets(range) {
         distance(player, b)
     );
 }
-
 
 function divineStrike(enemy, multiplier, color) {
 
@@ -649,7 +692,6 @@ function divineStrike(enemy, multiplier, color) {
     damageEnemy(enemy, damage, color);
 }
 
-
 function divineAreaAttack(range, multiplier, color) {
 
     const targets = divineTargets(range);
@@ -668,7 +710,6 @@ function divineAreaAttack(range, multiplier, color) {
 
     return true;
 }
-
 
 function divineHeal(amount) {
 
@@ -704,7 +745,6 @@ function divineHeal(amount) {
 
     return true;
 }
-
 
 // ==========================================
 // HABILIDADES DE ODIN
@@ -755,6 +795,7 @@ function odinPower(key) {
             }
 
             if (canHeal) {
+
                 divineHeal(25);
             }
 
@@ -777,7 +818,6 @@ function odinPower(key) {
 
     return false;
 }
-
 
 // ==========================================
 // HABILIDADES DE LOKI
@@ -861,6 +901,7 @@ function lokiPower(key) {
                 );
 
                 if (!living.length) {
+
                     return distance(player, position);
                 }
 
@@ -910,7 +951,6 @@ function lokiPower(key) {
     return false;
 }
 
-
 // ==========================================
 // HABILIDADES DE FREYJA
 // ==========================================
@@ -947,7 +987,6 @@ function freyjaPower(key) {
 
     return false;
 }
-
 
 // ==========================================
 // HABILIDADES DE FREYR
@@ -1010,7 +1049,6 @@ function freyrPower(key) {
     return false;
 }
 
-
 // ==========================================
 // INTEGRACION DE HABILIDADES
 // ==========================================
@@ -1027,8 +1065,6 @@ useAbility = function (key) {
     ) {
         return;
     }
-
-    // Thor conserva sus habilidades originales
 
     if (activeGod === "thor") {
 
@@ -1067,7 +1103,6 @@ useAbility = function (key) {
     endTurn();
 };
 
-
 // ==========================================
 // ATAQUES NORMALES
 // ==========================================
@@ -1087,6 +1122,7 @@ playerAttack = function (enemy) {
         Math.random() < player.criticalChance;
 
     if (critical) {
+
         damage *= 2;
     }
 
@@ -1108,7 +1144,6 @@ playerAttack = function (enemy) {
 
     endTurn();
 };
-
 
 // ==========================================
 // DEFENSA Y EVASION
@@ -1177,7 +1212,6 @@ enemyAttack = function (enemy) {
     }
 };
 
-
 // ==========================================
 // VENENO
 // ==========================================
@@ -1214,7 +1248,6 @@ moveEnemies = function () {
     baseMoveEnemies();
 };
 
-
 // ==========================================
 // EFECTOS TEMPORALES
 // ==========================================
@@ -1228,10 +1261,12 @@ updateBuffs = function () {
     if (gameOver) return;
 
     if (divineEffects.evasion > 0) {
+
         divineEffects.evasion--;
     }
 
     if (divineEffects.protection > 0) {
+
         divineEffects.protection--;
     }
 
@@ -1245,7 +1280,6 @@ updateBuffs = function () {
         }
     }
 };
-
 
 // ==========================================
 // RENDERIZADO DEL PERSONAJE
@@ -1302,7 +1336,6 @@ drawPlayer = function () {
     drawHealthBar(player, "#79c995");
 };
 
-
 // ==========================================
 // ACTUALIZAR INTERFAZ
 // ==========================================
@@ -1353,13 +1386,9 @@ updateAbilityHUD = function () {
     status.textContent = messages.join(" | ");
 };
 
-
 // ==========================================
 // MENSAJES GENERICOS
 // ==========================================
-
-// Evitar referencias incorrectas a Thor
-// y Mjolnir cuando se utiliza otro dios.
 
 const baseAddLog = addLog;
 
@@ -1374,7 +1403,6 @@ addLog = function (message, type = "") {
 
     baseAddLog(message, type);
 };
-
 
 // ==========================================
 // CONTROLES DEL MENU
@@ -1395,7 +1423,6 @@ $("confirm-character").addEventListener(
     startAdventure
 );
 
-
 $("show-controls").addEventListener("click", () => {
 
     const info = $("menu-information");
@@ -1412,7 +1439,6 @@ $("show-controls").addEventListener("click", () => {
         "Escape: cerrar inventario";
 });
 
-
 $("show-credits").addEventListener("click", () => {
 
     const info = $("menu-information");
@@ -1427,14 +1453,9 @@ $("show-credits").addEventListener("click", () => {
         "y la mitología nórdica.";
 });
 
-
 // ==========================================
 // REEMPLAZAR BOTONES DE REINICIO
 // ==========================================
-
-// Los botones originales tienen eventos de
-// versiones anteriores. Se sustituyen para
-// evitar reiniciar accidentalmente como Thor.
 
 function replaceButton(id, callback) {
 
@@ -1450,7 +1471,6 @@ function replaceButton(id, callback) {
     );
 }
 
-
 replaceButton("new-game", () => {
 
     if (confirm("¿Abandonar esta partida?")) {
@@ -1459,14 +1479,12 @@ replaceButton("new-game", () => {
     }
 });
 
-
 replaceButton("restart-game", () => {
 
     selectedGod = activeGod;
 
     startAdventure();
 });
-
 
 $("return-menu").addEventListener("click", () => {
 
@@ -1481,12 +1499,10 @@ $("return-menu").addEventListener("click", () => {
     }
 });
 
-
 $("death-menu").addEventListener(
     "click",
     showMainMenu
 );
-
 
 // ==========================================
 // BLOQUEAR CONTROLES FUERA DEL JUEGO
@@ -1508,9 +1524,6 @@ window.addEventListener("keydown", event => {
 
     if (keys.includes(event.key.toLowerCase())) {
 
-        // Permitir activar botones del menú
-        // mediante la barra espaciadora.
-
         if (
             event.key === " " &&
             event.target.tagName === "BUTTON"
@@ -1524,7 +1537,10 @@ window.addEventListener("keydown", event => {
 
 }, true);
 
-
+// ==========================================
 // INICIAR EN EL MENU PRINCIPAL
+// ==========================================
 
 showMainMenu();
+
+console.log("Hlidskjalf: selección rápida integrada.");
