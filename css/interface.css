@@ -1,0 +1,464 @@
+
+/* =========================================
+   HLIDSKJALF: PIXEL REALMS
+   VERSION 1.4 - INTERFACE
+   ========================================= */
+
+:root {
+    --ui-bg: #0b0e14;
+    --ui-panel: #171b24;
+    --ui-metal: #333944;
+    --ui-gold: #c5a66e;
+    --ui-border: #62543e;
+    --ui-text: #d6d3cc;
+    --ui-muted: #9298a3;
+    --ui-health: #a64046;
+    --ui-exp: #b59b61;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background:
+        radial-gradient(
+            ellipse at top,
+            #20242e,
+            #0b0e14 70%
+        );
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+#game-container.ui-v14 {
+    width: min(1400px, 98%);
+    max-width: 1400px;
+    margin: 0 auto;
+    color: var(--ui-text);
+}
+
+.ui-v14 .game-header {
+    text-align: center;
+    padding: 14px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.ui-v14 .game-header h1 {
+    color: var(--ui-gold);
+    font-family: Georgia, serif;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+/* DISTRIBUCION */
+
+.ui-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.ui-sidebar {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ui-stage {
+    min-width: 0;
+}
+
+.ui-panel {
+    background:
+        linear-gradient(
+            145deg,
+            #202530,
+            #12161e
+        );
+    border: 1px solid var(--ui-border);
+    border-radius: 5px;
+    padding: 12px;
+    box-shadow:
+        inset 0 0 0 3px #10131a,
+        0 4px 12px #0005;
+}
+
+.ui-panel-title {
+    margin: 0 0 10px;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--ui-gold);
+    text-align: center;
+}
+
+/* RETRATO DIVINO */
+
+.ui-portrait-frame {
+    width: 116px;
+    height: 116px;
+    margin: 0 auto 12px;
+    padding: 5px;
+    border: 2px solid var(--ui-gold);
+    outline: 3px solid #0c0f15;
+    background:
+        radial-gradient(
+            #39404c,
+            #171a22
+        );
+    box-shadow:
+        0 0 18px #b59b6120;
+}
+
+#ui-god-portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+#ui-god-name {
+    margin: 5px 0;
+    color: var(--ui-gold);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+#ui-god-title {
+    margin: 0;
+    text-align: center;
+    color: var(--ui-muted);
+    font-size: 12px;
+}
+
+/* ESTADISTICAS */
+
+.ui-v14 .hud {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+}
+
+.ui-v14 .player-info,
+.ui-v14 .game-stats {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.ui-v14 .game-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ui-v14 .game-stats p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 12px;
+    border-bottom: 1px solid #ffffff0c;
+    padding-bottom: 5px;
+}
+
+.ui-v14 .health-bar,
+.ui-v14 .experience-bar {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #5c5143;
+    background: #0b0e14;
+    border-radius: 2px;
+    margin-top: 8px;
+}
+
+.ui-v14 .health-bar {
+    height: 16px;
+}
+
+.ui-v14 .experience-bar {
+    height: 9px;
+}
+
+.ui-v14 #health-fill {
+    background:
+        linear-gradient(
+            #cf6265,
+            #8b3037
+        );
+    transition: width 0.18s ease;
+}
+
+.ui-v14 #experience-fill {
+    background:
+        linear-gradient(
+            #d4ba7d,
+            #8c703f
+        );
+    transition: width 0.18s ease;
+}
+
+.ui-v14 .gold-text {
+    color: #e0bb65;
+}
+
+/* MINIMAPA */
+
+#ui-minimap {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #080b10;
+    border: 1px solid #4d463a;
+    image-rendering: pixelated;
+    box-sizing: border-box;
+}
+
+.ui-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 10px;
+    color: var(--ui-muted);
+}
+
+.ui-map-legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ui-map-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+}
+
+.ui-dot-player {
+    background: #8de5ac;
+}
+
+.ui-dot-enemy {
+    background: #d45b53;
+}
+
+.ui-dot-stairs {
+    background: #d7b56c;
+}
+
+/* ESCENARIO */
+
+.ui-v14 .game-screen {
+    position: relative;
+    width: 100%;
+    border: 2px solid var(--ui-border);
+    box-shadow: 0 0 0 3px #080a0e;
+    box-sizing: border-box;
+}
+
+.ui-v14 #game {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.ui-v14 #floor-title {
+    color: var(--ui-gold);
+    font-family: Georgia, serif;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 8px;
+    margin: 0 0 8px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.ui-v14 .exploration {
+    margin: 10px 0;
+}
+
+/* HABILIDADES */
+
+.ui-v14 .abilities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.ui-v14 .ability {
+    position: relative;
+    min-width: 0;
+    min-height: 100px;
+    padding: 12px 5px;
+    background:
+        linear-gradient(
+            #303642,
+            #151922
+        );
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    color: var(--ui-text);
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+}
+
+.ui-v14 .ability:hover:not(:disabled) {
+    border-color: var(--ui-gold);
+    background: #383c46;
+}
+
+.ui-v14 .ability:disabled {
+    opacity: 0.45;
+}
+
+.ui-v14 .ability-key {
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    padding: 2px 5px;
+    background: #0b0e14;
+    border: 1px solid #5b554a;
+    border-radius: 3px;
+    color: var(--ui-gold);
+    font-size: 10px;
+}
+
+.ui-v14 .ability-icon {
+    display: block;
+    color: var(--ui-gold);
+    font-size: 30px;
+    margin: 4px 0;
+}
+
+.ui-v14 .ability strong {
+    display: block;
+    font-size: 12px;
+}
+
+.ui-v14 .ability small {
+    color: var(--ui-muted);
+    font-size: 10px;
+}
+
+/* ACCIONES RAPIDAS */
+
+.ui-v14 .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.ui-v14 .quick-actions button {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    padding: 10px;
+    border-radius: 4px;
+}
+
+/* INVENTARIO */
+
+.ui-v14 .inventory-panel {
+    background: #11151ef5;
+    border: 1px solid var(--ui-gold);
+    box-shadow: 0 0 30px #000b;
+}
+
+.ui-v14 #inventory-grid {
+    gap: 5px;
+}
+
+/* REGISTRO DE COMBATE */
+
+.ui-v14 .game-message {
+    background: #0e1118;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    margin-top: 12px;
+    padding: 10px;
+}
+
+.ui-v14 #combat-log {
+    max-height: 120px;
+    overflow-y: auto;
+    scrollbar-color: #66563e #10131a;
+    font-size: 12px;
+}
+
+/* VERSION */
+
+.ui-version-label {
+    color: var(--ui-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* PANTALLAS PEQUENAS */
+
+@media (max-width: 850px) {
+
+    .ui-layout {
+        grid-template-columns: 170px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .ui-portrait-frame {
+        width: 90px;
+        height: 90px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .ui-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ui-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+
+    .ui-sidebar .hud {
+        grid-column: 1 / -1;
+    }
+
+    .ui-v14 .hud {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ui-portrait-frame {
+        width: 64px;
+        height: 64px;
+    }
+
+    #ui-god-name {
+        font-size: 18px;
+    }
+
+    .ui-v14 .ability {
+        min-height: 85px;
+    }
+
+}
