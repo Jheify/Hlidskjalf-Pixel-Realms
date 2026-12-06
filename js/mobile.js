@@ -1,8 +1,7 @@
 
 // ==========================================
 // HLIDSKJALF: PIXEL REALMS
-// VERSION 1.4.2
-// MOBILE CAMERA + PATHFINDING
+// VERSION 1.9.3 - SMOOTH CAMERA
 // ==========================================
 
 (function () {
@@ -10,13 +9,16 @@
     "use strict";
 
     const CONFIG = {
-        version: "1.4.2",
+        version: "1.9.3",
         movementDelay: 180,
         portraitColumns: 9,
         portraitRows: 9,
         landscapeColumns: 11,
         landscapeRows: 7,
-        cameraScale: 2
+        cameraScale: 2,
+        cameraSmoothness: 14,
+        frameInterval: 16,
+        hudInterval: 100
     };
 
     const GOD_INDEX = {
@@ -37,51 +39,53 @@
     const get = id => document.getElementById(id);
 
     const sourceCanvas = get("game");
-
     const container = get("game-container");
-
     const stage = get("ui-stage");
-
-    const sidebar = get("ui-sidebar");
-
     const screen = document.querySelector(".game-screen");
 
     if (!sourceCanvas || !container || !stage || !screen) {
-        console.error("v1.4.2: faltan elementos de la interfaz.");
+
+        console.error(
+            "v1.9.3: faltan elementos de la interfaz."
+        );
+
         return;
     }
 
     let mobileMode = false;
 
     let route = [];
-
     let destination = null;
-
     let movementTimer = null;
-
     let routeGeneration = 0;
 
     let cameraX = 0;
-
     let cameraY = 0;
 
-    let cameraColumns = 9;
+    let cameraTargetX = 0;
+    let cameraTargetY = 0;
 
+    let cameraColumns = 9;
     let cameraRows = 9;
 
+    let cameraLastTime = 0;
+    let cameraPreviousMap = null;
+    let cameraPreviousSize = "";
+
     let lastPortrait = null;
-
     let minimapHome = null;
-
     let minimapNext = null;
 
-    const atlas = new Image();
+    let lastFrame = 0;
+    let lastHUDFrame = 0;
 
-    atlas.src = "assets/sprites.png";
+    const atlas = new Image();
 
     atlas.onload = function () {
         lastPortrait = null;
     };
+
+    atlas.src = "assets/sprites.png";
 
 
     // ======================================
@@ -164,6 +168,14 @@
         );
     }
 
+    function clamp(value, min, max) {
+
+        return Math.max(
+            min,
+            Math.min(max, value)
+        );
+    }
+
 
     // ======================================
     // CREAR CAMARA
@@ -187,28 +199,98 @@
 
 
     // ======================================
-    // CONFIGURAR CAMARA
+    // CAMARA ADAPTATIVA
     // ======================================
 
     function configureCamera() {
 
-        const landscape = window.matchMedia(
-            "(orientation: landscape)"
-        ).matches;
+        const landscape =
+            window.innerWidth > window.innerHeight;
+
+        const fullscreen = Boolean(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement
+        );
+
+        const viewportWidth =
+            document.documentElement.clientWidth ||
+            window.innerWidth;
+
+        const viewportHeight = window.innerHeight;
+
+        const availableWidth = Math.max(
+            1,
+            Math.min(
+                viewportWidth,
+                stage.clientWidth || viewportWidth
+            )
+        );
+
+        const availableHeight = Math.max(
+            1,
+            viewportHeight -
+            (landscape ? (fullscreen ? 0 : 38) : 150)
+        );
+
+        const tilePixels = landscape ? 40 : 42;
 
         cameraColumns = Math.min(
             COLS,
-            landscape
-                ? CONFIG.landscapeColumns
-                : CONFIG.portraitColumns
+            Math.max(
+                5,
+                Math.floor(availableWidth / tilePixels)
+            )
         );
 
         cameraRows = Math.min(
             ROWS,
-            landscape
-                ? CONFIG.landscapeRows
-                : CONFIG.portraitRows
+            Math.max(
+                5,
+                Math.floor(availableHeight / tilePixels)
+            )
         );
+
+        const ratio =
+            availableWidth / availableHeight;
+
+        if (cameraColumns / cameraRows > ratio) {
+
+            cameraColumns = Math.max(
+                1,
+                Math.min(
+                    cameraColumns,
+                    Math.round(cameraRows * ratio)
+                )
+            );
+
+        } else {
+
+            cameraRows = Math.max(
+                1,
+                Math.min(
+                    cameraRows,
+                    Math.round(cameraColumns / ratio)
+                )
+            );
+        }
+
+        if (mobileMode) {
+
+            const displayTile = Math.min(
+                availableWidth / cameraColumns,
+                availableHeight / cameraRows
+            );
+
+            cameraCanvas.style.width =
+                displayTile * cameraColumns + "px";
+
+            cameraCanvas.style.height =
+                displayTile * cameraRows + "px";
+
+            cameraCanvas.style.margin = "0 auto";
+
+            cameraCanvas.style.maxHeight = "none";
+        }
 
         const width =
             cameraColumns *
@@ -224,39 +306,111 @@
             cameraCanvas.width !== width ||
             cameraCanvas.height !== height
         ) {
+
             cameraCanvas.width = width;
             cameraCanvas.height = height;
+
+            resetCamera();
         }
 
         cameraContext.imageSmoothingEnabled = false;
     }
 
-    function clamp(value, min, max) {
 
-        return Math.max(
-            min,
-            Math.min(max, value)
-        );
+    // ======================================
+    // REINICIAR CAMARA
+    // ======================================
+
+    function resetCamera() {
+
+        cameraPreviousMap = null;
+        cameraPreviousSize = "";
+        cameraLastTime = 0;
     }
 
 
     // ======================================
-    // CENTRAR CAMARA EN EL JUGADOR
+    // SEGUIMIENTO SUAVE
     // ======================================
 
     function updateCameraPosition() {
 
-        cameraX = clamp(
-            player.x - Math.floor(cameraColumns / 2),
+        const now = performance.now();
+
+        const deltaTime = cameraLastTime
+            ? Math.min(
+                (now - cameraLastTime) / 1000,
+                0.05
+            )
+            : 0;
+
+        cameraLastTime = now;
+
+        const maxX = Math.max(
             0,
             COLS - cameraColumns
         );
 
-        cameraY = clamp(
-            player.y - Math.floor(cameraRows / 2),
+        const maxY = Math.max(
             0,
             ROWS - cameraRows
         );
+
+        cameraTargetX = clamp(
+            player.x + 0.5 - cameraColumns / 2,
+            0,
+            maxX
+        );
+
+        cameraTargetY = clamp(
+            player.y + 0.5 - cameraRows / 2,
+            0,
+            maxY
+        );
+
+        const cameraSize =
+            cameraColumns + "x" + cameraRows;
+
+        if (
+            cameraPreviousMap !== dungeon ||
+            cameraPreviousSize !== cameraSize
+        ) {
+
+            cameraX = cameraTargetX;
+            cameraY = cameraTargetY;
+
+            cameraPreviousMap = dungeon;
+            cameraPreviousSize = cameraSize;
+
+            return;
+        }
+
+        const smooth = 1 - Math.exp(
+            -CONFIG.cameraSmoothness * deltaTime
+        );
+
+        cameraX +=
+            (cameraTargetX - cameraX) * smooth;
+
+        cameraY +=
+            (cameraTargetY - cameraY) * smooth;
+
+        if (
+            Math.abs(cameraTargetX - cameraX) < 0.005
+        ) {
+
+            cameraX = cameraTargetX;
+        }
+
+        if (
+            Math.abs(cameraTargetY - cameraY) < 0.005
+        ) {
+
+            cameraY = cameraTargetY;
+        }
+
+        cameraX = clamp(cameraX, 0, maxX);
+        cameraY = clamp(cameraY, 0, maxY);
     }
 
 
@@ -266,11 +420,18 @@
 
     function drawCamera() {
 
-        if (!mobileMode || !gameIsActive()) {
+        if (
+            !mobileMode ||
+            typeof gameScreen === "undefined" ||
+            gameScreen !== "playing"
+        ) {
             return;
         }
 
-        if (!sourceCanvas.width || !sourceCanvas.height) {
+        if (
+            !sourceCanvas.width ||
+            !sourceCanvas.height
+        ) {
             return;
         }
 
@@ -371,15 +532,12 @@
             for (const step of STEPS) {
 
                 const x = current.x + step.x;
-
                 const y = current.y + step.y;
 
                 const key = `${x},${y}`;
 
                 if (visited.has(key)) continue;
-
                 if (!knownTile(x, y)) continue;
-
                 if (!isWalkable(x, y)) continue;
 
                 const enemy = livingEnemyAt(x, y);
@@ -389,14 +547,9 @@
                     y === targetY
                 );
 
-                // Evitar atravesar enemigos.
-
                 if (enemy && !isTarget) {
                     continue;
                 }
-
-                // Evitar atravesar escaleras
-                // accidentalmente.
 
                 if (
                     !isTarget &&
@@ -424,7 +577,7 @@
 
 
     // ======================================
-    // DIBUJAR RUTA SELECCIONADA
+    // DIBUJAR RUTA
     // ======================================
 
     function drawRoute(
@@ -440,12 +593,11 @@
         context.save();
 
         context.fillStyle = "#8de5ac";
-
         context.strokeStyle = "#8de5ac";
 
         context.lineWidth = Math.max(
             1,
-            tileWidth * .04
+            tileWidth * 0.04
         );
 
         for (const tile of route) {
@@ -456,14 +608,14 @@
             const y =
                 (tile.y - offsetY) * tileHeight;
 
-            context.globalAlpha = .65;
+            context.globalAlpha = 0.65;
 
             context.beginPath();
 
             context.arc(
                 x + tileWidth / 2,
                 y + tileHeight / 2,
-                tileWidth * .065,
+                tileWidth * 0.065,
                 0,
                 Math.PI * 2
             );
@@ -473,11 +625,15 @@
 
         if (destination) {
 
-            context.globalAlpha = .9;
+            context.globalAlpha = 0.9;
 
             context.strokeRect(
-                (destination.x - offsetX) * tileWidth + 3,
-                (destination.y - offsetY) * tileHeight + 3,
+                (destination.x - offsetX) *
+                tileWidth + 3,
+
+                (destination.y - offsetY) *
+                tileHeight + 3,
+
                 tileWidth - 6,
                 tileHeight - 6
             );
@@ -488,7 +644,7 @@
 
 
     // ======================================
-    // CANCELAR MOVIMIENTO AUTOMATICO
+    // CANCELAR RUTA
     // ======================================
 
     function cancelRoute() {
@@ -503,13 +659,12 @@
         }
 
         route = [];
-
         destination = null;
     }
 
 
     // ======================================
-    // EJECUTAR MOVIMIENTO POR TURNOS
+    // MOVIMIENTO AUTOMATICO
     // ======================================
 
     function executeRoute(generation) {
@@ -523,14 +678,12 @@
         if (!canMove() || !route.length) {
 
             cancelRoute();
-
             return;
         }
 
         const next = route[0];
 
         const dx = next.x - player.x;
-
         const dy = next.y - player.y;
 
         if (
@@ -540,16 +693,13 @@
         ) {
 
             cancelRoute();
-
             return;
         }
 
         const previousHealth = player.health;
-
         const previousFloor = floor;
 
         const previousX = player.x;
-
         const previousY = player.y;
 
         const previousEnemies = new Set(
@@ -563,16 +713,11 @@
 
         const finalStep = route.length === 1;
 
-        // Solo atacar al enemigo seleccionado.
-
         if (targetEnemy && !finalStep) {
 
             cancelRoute();
-
             return;
         }
-
-        // Evitar avanzar hacia enemigos ocultos.
 
         if (
             targetEnemy &&
@@ -580,14 +725,10 @@
         ) {
 
             cancelRoute();
-
             return;
         }
 
         route.shift();
-
-        // Usar el motor original.
-        // Cada paso consume un turno normal.
 
         movePlayer(dx, dy);
 
@@ -615,7 +756,6 @@
         ) {
 
             cancelRoute();
-
             return;
         }
 
@@ -667,10 +807,6 @@
 
         if (!newRoute.length) return;
 
-        // Si ya hay enemigos visibles,
-        // limitar el movimiento automatico
-        // a una sola casilla.
-
         if (
             visibleEnemies().length > 0 &&
             newRoute.length > 1
@@ -697,12 +833,13 @@
 
 
     // ======================================
-    // CONVERTIR PULSACION EN CASILLA
+    // COORDENADAS TACTILES
     // ======================================
 
     function getCanvasTile(event, element, mobile) {
 
-        const bounds = element.getBoundingClientRect();
+        const bounds =
+            element.getBoundingClientRect();
 
         if (!bounds.width || !bounds.height) {
             return null;
@@ -716,16 +853,16 @@
             ? cameraRows
             : ROWS;
 
-        // Considerar object-fit: contain.
-
         const scale = Math.min(
             bounds.width / element.width,
             bounds.height / element.height
         );
 
-        const imageWidth = element.width * scale;
+        const imageWidth =
+            element.width * scale;
 
-        const imageHeight = element.height * scale;
+        const imageHeight =
+            element.height * scale;
 
         const left =
             bounds.left +
@@ -736,7 +873,6 @@
             (bounds.height - imageHeight) / 2;
 
         const localX = event.clientX - left;
-
         const localY = event.clientY - top;
 
         if (
@@ -748,17 +884,27 @@
             return null;
         }
 
-        const x = Math.floor(
-            localX / imageWidth * columns
-        );
+        const worldX =
+            localX / imageWidth * columns +
+            (mobile ? cameraX : 0);
 
-        const y = Math.floor(
-            localY / imageHeight * rows
-        );
+        const worldY =
+            localY / imageHeight * rows +
+            (mobile ? cameraY : 0);
 
         return {
-            x: x + (mobile ? cameraX : 0),
-            y: y + (mobile ? cameraY : 0)
+
+            x: clamp(
+                Math.floor(worldX),
+                0,
+                COLS - 1
+            ),
+
+            y: clamp(
+                Math.floor(worldY),
+                0,
+                ROWS - 1
+            )
         };
     }
 
@@ -833,7 +979,6 @@
     }
 
     bindMapInput(sourceCanvas, false);
-
     bindMapInput(cameraCanvas, true);
 
 
@@ -846,6 +991,7 @@
     header.id = "mobile-header";
 
     header.innerHTML = `
+
         <canvas
             id="mobile-portrait"
             width="64"
@@ -898,7 +1044,8 @@
 
     const portrait = get("mobile-portrait");
 
-    const portraitContext = portrait.getContext("2d");
+    const portraitContext =
+        portrait.getContext("2d");
 
     portraitContext.imageSmoothingEnabled = false;
 
@@ -907,13 +1054,15 @@
     // PANEL DE ESTADISTICAS
     // ======================================
 
-    const statsPanel = document.createElement("section");
+    const statsPanel =
+        document.createElement("section");
 
     statsPanel.id = "mobile-stats-panel";
 
     statsPanel.hidden = true;
 
     statsPanel.innerHTML = `
+
         <h3>ESTADÍSTICAS</h3>
 
         <div id="mobile-stats-content"></div>
@@ -945,6 +1094,7 @@
     get("mobile-close-stats").addEventListener(
         "click",
         () => {
+
             statsPanel.hidden = true;
         }
     );
@@ -960,9 +1110,11 @@
 
     function updateStatsPanel() {
 
-        const content = get("mobile-stats-content");
+        const content =
+            get("mobile-stats-content");
 
         const data = [
+
             ["Divinidad", player.name],
             ["Arma", player.weapon],
             ["Nivel", player.level],
@@ -980,15 +1132,18 @@
 
         data.forEach(([label, value]) => {
 
-            const row = document.createElement("div");
+            const row =
+                document.createElement("div");
 
             row.className = "mobile-stat-row";
 
-            const name = document.createElement("span");
+            const name =
+                document.createElement("span");
 
             name.textContent = label;
 
-            const amount = document.createElement("strong");
+            const amount =
+                document.createElement("strong");
 
             amount.textContent = value;
 
@@ -1000,7 +1155,7 @@
 
 
     // ======================================
-    // ACTUALIZAR RETRATO
+    // RETRATO DEL DIOS
     // ======================================
 
     function updatePortrait() {
@@ -1015,7 +1170,12 @@
 
         if (column === undefined) return;
 
-        portraitContext.clearRect(0, 0, 64, 64);
+        portraitContext.clearRect(
+            0,
+            0,
+            64,
+            64
+        );
 
         portraitContext.drawImage(
             atlas,
@@ -1051,7 +1211,8 @@
         );
 
         const experience = clamp(
-            player.experience / Math.max(1, player.nextLevel) * 100,
+            player.experience /
+            Math.max(1, player.nextLevel) * 100,
             0,
             100
         );
@@ -1116,6 +1277,7 @@
         const button = get(id);
 
         if (button && !button.disabled) {
+
             button.click();
         }
     }
@@ -1132,16 +1294,21 @@
         action
     ) {
 
-        const button = document.createElement("button");
+        const button =
+            document.createElement("button");
 
         button.type = "button";
 
         button.className =
             "mobile-button " + className;
 
-        button.setAttribute("aria-label", label);
+        button.setAttribute(
+            "aria-label",
+            label
+        );
 
-        const icon = document.createElement("span");
+        const icon =
+            document.createElement("span");
 
         icon.textContent = symbol;
 
@@ -1149,19 +1316,23 @@
 
         if (className.includes("mobile-action")) {
 
-            const text = document.createElement("small");
+            const text =
+                document.createElement("small");
 
             text.textContent = label;
 
             button.appendChild(text);
         }
 
-        button.addEventListener("click", event => {
+        button.addEventListener(
+            "click",
+            event => {
 
-            event.preventDefault();
+                event.preventDefault();
 
-            action();
-        });
+                action();
+            }
+        );
 
         button.addEventListener(
             "contextmenu",
@@ -1173,21 +1344,27 @@
 
 
     // ======================================
-    // CRUCETA
+    // CRUCETA DIRECCIONAL
     // ======================================
 
-    const controls = document.createElement("section");
+    const controls =
+        document.createElement("section");
 
     controls.id = "mobile-controls";
 
-    const dpad = document.createElement("div");
+    const dpad =
+        document.createElement("div");
 
     dpad.className = "mobile-dpad";
 
     const directions = [
+
         ["↑", "Arriba", "mobile-up", 0, -1],
+
         ["←", "Izquierda", "mobile-left", -1, 0],
+
         ["→", "Derecha", "mobile-right", 1, 0],
+
         ["↓", "Abajo", "mobile-down", 0, 1]
     ];
 
@@ -1209,6 +1386,7 @@
             "Esperar turno",
             "mobile-wait",
             () => {
+
                 if (canMove()) sendKey(" ");
             }
         )
@@ -1221,7 +1399,8 @@
     // HABILIDADES Y ACCIONES
     // ======================================
 
-    const actions = document.createElement("div");
+    const actions =
+        document.createElement("div");
 
     actions.className = "mobile-actions";
 
@@ -1295,7 +1474,7 @@
 
 
     // ======================================
-    // ACTUALIZAR ICONOS DE HABILIDADES
+    // ACTUALIZAR HABILIDADES
     // ======================================
 
     function updateAbilityButtons() {
@@ -1306,9 +1485,11 @@
 
             const original = get("ability-" + key);
 
-            const icon = button.querySelector("span");
+            const icon =
+                button.querySelector("span");
 
-            const label = button.querySelector("small");
+            const label =
+                button.querySelector("small");
 
             icon.textContent = readText(
                 "icon-" + key,
@@ -1329,18 +1510,20 @@
                 original && original.disabled
             );
 
-            label.textContent = button.disabled && cooldown
-                ? cooldown
-                : name;
+            label.textContent =
+                button.disabled && cooldown
+                    ? cooldown
+                    : name;
         });
     }
 
 
     // ======================================
-    // REGISTRO DE COMBATE COMPACTO
+    // REGISTRO DE COMBATE
     // ======================================
 
-    const combatMessage = document.createElement("div");
+    const combatMessage =
+        document.createElement("div");
 
     combatMessage.id = "mobile-combat-message";
 
@@ -1368,7 +1551,8 @@
 
     function updateResponsiveMode() {
 
-        const compact = window.innerWidth <= 650;
+        const compact =
+            window.innerWidth <= 650;
 
         const touchScreen = window.matchMedia(
             "(any-pointer: coarse)"
@@ -1378,6 +1562,8 @@
             touchScreen &&
             window.innerHeight <= 600
         );
+
+        const previousMode = mobileMode;
 
         mobileMode = compact || mobileLandscape;
 
@@ -1425,6 +1611,11 @@
             statsPanel.hidden = true;
         }
 
+        if (previousMode !== mobileMode) {
+
+            resetCamera();
+        }
+
         configureCamera();
 
         cancelRoute();
@@ -1440,6 +1631,26 @@
         updateResponsiveMode
     );
 
+    document.addEventListener(
+        "fullscreenchange",
+        () => {
+
+            requestAnimationFrame(
+                updateResponsiveMode
+            );
+        }
+    );
+
+    document.addEventListener(
+        "webkitfullscreenchange",
+        () => {
+
+            requestAnimationFrame(
+                updateResponsiveMode
+            );
+        }
+    );
+
 
     // ======================================
     // CANCELAR RUTA CON ACCIONES MANUALES
@@ -1450,11 +1661,17 @@
         event => {
 
             const keys = [
+
                 "w", "a", "s", "d",
+
                 "arrowup", "arrowdown",
+
                 "arrowleft", "arrowright",
+
                 "q", "e", "r",
+
                 "i", "h", "f",
+
                 " ", "escape"
             ];
 
@@ -1483,12 +1700,19 @@
         event => {
 
             const button = event.target.closest(
+
                 "#open-inventory, " +
+
                 "#quick-heal, " +
+
                 "#ability-q, " +
+
                 "#ability-e, " +
+
                 "#ability-r, " +
+
                 "#new-game, " +
+
                 "#return-menu"
             );
 
@@ -1504,13 +1728,19 @@
             if (document.hidden) {
 
                 cancelRoute();
+
+                cameraLastTime = 0;
+
+            } else {
+
+                resetCamera();
             }
         }
     );
 
 
     // ======================================
-    // INTEGRACION CON RENDER ORIGINAL
+    // INTEGRACION CON EL MOTOR ORIGINAL
     // ======================================
 
     const originalRender = render;
@@ -1526,6 +1756,8 @@
 
             cancelRoute();
 
+            resetCamera();
+
             return result;
         }
 
@@ -1539,11 +1771,11 @@
 
         } else if (route.length) {
 
-            // Mostrar la ruta tambien en PC.
-
             ctx.save();
 
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.setTransform(
+                1, 0, 0, 1, 0, 0
+            );
 
             drawRoute(
                 ctx,
@@ -1561,16 +1793,19 @@
 
 
     // ======================================
-    // ACTUALIZAR INTERFAZ PERIODICAMENTE
+    // BUCLE DE CAMARA
     // ======================================
-
-    let lastFrame = 0;
 
     function mobileFrame(timestamp) {
 
         requestAnimationFrame(mobileFrame);
 
-        if (timestamp - lastFrame < 50) return;
+        if (
+            timestamp - lastFrame <
+            CONFIG.frameInterval
+        ) {
+            return;
+        }
 
         lastFrame = timestamp;
 
@@ -1578,21 +1813,35 @@
 
             if (route.length) cancelRoute();
 
+            cameraLastTime = 0;
+
             return;
         }
 
-        if (inventoryIsOpen() && route.length) {
+        if (inventoryIsOpen()) {
 
-            cancelRoute();
+            if (route.length) cancelRoute();
+
+            cameraLastTime = 0;
+
+            return;
         }
 
         if (mobileMode) {
 
             drawCamera();
 
-            updateMobileHUD();
+            if (
+                timestamp - lastHUDFrame >=
+                CONFIG.hudInterval
+            ) {
 
-            updateCombatMessage();
+                lastHUDFrame = timestamp;
+
+                updateMobileHUD();
+
+                updateCombatMessage();
+            }
         }
     }
 
@@ -1621,7 +1870,7 @@
     requestAnimationFrame(mobileFrame);
 
     console.log(
-        "Hlidskjalf v1.4.2: cámara y pathfinding cargados."
+        "Hlidskjalf v1.9.3: Smooth Camera cargada."
     );
 
 })();

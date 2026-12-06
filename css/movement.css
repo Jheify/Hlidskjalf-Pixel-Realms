@@ -1,0 +1,188 @@
+
+/* ==========================================
+   HLIDSKJALF: PIXEL REALMS
+   v1.9.4 - ADVANCED MOVEMENT
+   ========================================== */
+
+/* CRUCETA DE OCHO DIRECCIONES */
+
+.mobile-nw {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.mobile-ne {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.mobile-sw {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.mobile-se {
+    grid-column: 3;
+    grid-row: 3;
+}
+
+.mobile-dpad .mobile-button {
+    font-size: 21px;
+    touch-action: manipulation;
+}
+
+.mobile-nw,
+.mobile-ne,
+.mobile-sw,
+.mobile-se {
+    color: #a9c1ce;
+    background: #14232ecc;
+    border-color: #526b79;
+}
+
+.mobile-dpad .mobile-wait {
+    color: #c8ad78;
+}
+
+/* PANEL DE ACCIONES */
+
+.mobile-mode .mobile-actions {
+
+    grid-template-columns: repeat(4, 44px);
+
+    grid-template-rows: repeat(2, 44px);
+
+    gap: 5px;
+}
+
+/* HABILIDADES */
+
+.mobile-actions .mobile-button:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.mobile-actions .mobile-button:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.mobile-actions .mobile-button:nth-child(3) {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+/* MOCHILA, CURACION Y RECOGER */
+
+.mobile-actions .mobile-button:nth-child(4) {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.mobile-actions .mobile-button:nth-child(5) {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.mobile-actions .mobile-button:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+/* ATAQUE BASICO */
+
+.mobile-actions #mobile-attack {
+
+    grid-column: 4;
+    grid-row: 1 / 3;
+
+    align-self: center;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    border: 2px solid #c8ad78;
+
+    background: radial-gradient(
+        circle at 40% 30%,
+        #734747,
+        #392326 75%
+    );
+
+    color: #f0dfbd;
+
+    box-shadow:
+
+        inset 0 0 0 3px #28191d,
+
+        0 3px 10px #0009;
+}
+
+#mobile-attack > span {
+    font-size: 24px;
+    line-height: 1;
+}
+
+#mobile-attack > small {
+    font-size: 8px;
+    color: #f0dfbd;
+}
+
+.mobile-actions #mobile-attack:active {
+
+    background: #96544e;
+
+    transform: scale(.92);
+}
+
+/* PANTALLAS PEQUENAS */
+
+@media (max-width: 360px) {
+
+    .mobile-mode .mobile-actions {
+
+        grid-template-columns:
+            repeat(4, 36px);
+
+        grid-template-rows:
+            repeat(2, 36px);
+
+        gap: 4px;
+    }
+
+    .mobile-actions #mobile-attack {
+
+        width: 39px;
+        height: 39px;
+    }
+
+    #mobile-attack > span {
+        font-size: 19px;
+    }
+
+    .mobile-dpad .mobile-button {
+        font-size: 17px;
+    }
+}
+
+/* ORIENTACION HORIZONTAL */
+
+@media (orientation: landscape) {
+
+    .mobile-mode .mobile-actions {
+
+        grid-template-columns:
+            repeat(4, 46px);
+
+        grid-template-rows:
+            repeat(2, 46px);
+    }
+
+    .mobile-actions #mobile-attack {
+
+        width: 51px;
+        height: 51px;
+    }
+}
