@@ -1,0 +1,234 @@
+
+/* ==========================================
+   HLIDSKJALF: PIXEL REALMS
+   VERSION 1.8.0 - AUDIO SETTINGS
+   ========================================== */
+
+#audio-settings[hidden] {
+    display: none !important;
+}
+
+#audio-settings {
+    position: fixed;
+    z-index: 9999;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: min(380px, calc(100vw - 32px));
+
+    max-height: 85vh;
+    max-height: 85dvh;
+
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    padding: 22px;
+
+    color: #d6d4cd;
+
+    background:
+        linear-gradient(
+            160deg,
+            #24262c,
+            #14171c
+        );
+
+    border: 1px solid #8b754e;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 0 0 100vmax rgba(0, 0, 0, 0.78),
+        0 12px 40px rgba(0, 0, 0, 0.65);
+
+    font-family: inherit;
+}
+
+
+/* ENCABEZADO */
+
+.audio-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #514630;
+}
+
+.audio-header h2 {
+    margin: 0;
+
+    color: #c8ad78;
+
+    font-size: 22px;
+
+    letter-spacing: 2px;
+
+    text-transform: uppercase;
+}
+
+#close-audio {
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    border: 1px solid #66583e;
+
+    border-radius: 5px;
+
+    color: #c8ad78;
+
+    background: #20232a;
+
+    cursor: pointer;
+}
+
+
+/* INTERRUPTORES */
+
+.audio-option {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 12px 0;
+
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.audio-option input {
+    width: 19px;
+    height: 19px;
+
+    accent-color: #c8ad78;
+
+    cursor: pointer;
+}
+
+
+/* VOLUMEN */
+
+.audio-slider {
+    display: block;
+
+    padding: 10px 0 18px;
+
+    border-bottom: 1px solid #30333b;
+}
+
+.audio-slider span {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+
+    font-size: 13px;
+
+    color: #aeb2ba;
+}
+
+.audio-slider output {
+    color: #e1b65f;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.audio-slider input[type="range"] {
+    display: block;
+
+    width: 100%;
+
+    height: 20px;
+
+    margin: 0;
+
+    accent-color: #c8ad78;
+
+    cursor: pointer;
+}
+
+
+/* BOTON DE PRUEBA */
+
+#test-audio {
+    width: 100%;
+
+    margin-top: 20px;
+
+    padding: 12px;
+
+    color: #e1c58e;
+
+    background: #2c2923;
+
+    border: 1px solid #806c49;
+
+    border-radius: 5px;
+
+    font-family: inherit;
+
+    cursor: pointer;
+}
+
+#test-audio:hover {
+    background: #3c3529;
+}
+
+.audio-help {
+    margin: 14px 0 0;
+
+    color: #858b94;
+
+    text-align: center;
+
+    font-size: 11px;
+}
+
+.audio-toggle {
+    cursor: pointer;
+}
+
+
+/* DISPOSITIVOS MOVILES */
+
+@media (max-width: 600px) {
+
+    #audio-settings {
+        padding: 18px;
+    }
+
+    .audio-header h2 {
+        font-size: 19px;
+    }
+
+    .audio-option {
+        min-height: 36px;
+    }
+
+    .audio-option input {
+        width: 22px;
+        height: 22px;
+    }
+
+    #test-audio {
+        min-height: 44px;
+    }
+
+}
