@@ -1,0 +1,265 @@
+
+/* ==========================================
+   HLIDSKJALF: PIXEL REALMS
+   V1.9.1 - FULLSCREEN STYLE
+   ========================================== */
+
+#fullscreen-toggle {
+
+    position: fixed;
+
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 10px;
+
+    background: rgba(13, 23, 32, 0.88);
+
+    border: 1px solid #687d89;
+    border-radius: 7px;
+
+    color: #dce7ed;
+
+    cursor: pointer;
+    touch-action: manipulation;
+
+    box-shadow: 0 3px 10px #0008;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        transform 0.2s;
+
+}
+
+#fullscreen-toggle svg {
+
+    width: 100%;
+    height: 100%;
+
+    fill: none;
+    stroke: currentColor;
+
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    pointer-events: none;
+
+}
+
+#fullscreen-toggle:hover {
+
+    background: #263e4e;
+    border-color: #c8ad78;
+    color: #c8ad78;
+
+}
+
+#fullscreen-toggle:active {
+
+    transform: scale(0.92);
+
+}
+
+#fullscreen-toggle:focus-visible {
+
+    outline: 2px solid #83d7f1;
+    outline-offset: 3px;
+
+}
+
+/* PANTALLA COMPLETA */
+
+html:fullscreen {
+
+    width: 100%;
+    height: 100%;
+
+    background: #080d12;
+
+}
+
+html:-webkit-full-screen {
+
+    width: 100%;
+    height: 100%;
+
+    background: #080d12;
+
+}
+
+body.fullscreen-active {
+
+    width: 100%;
+    min-height: 100dvh;
+
+    margin: 0;
+    padding: 0;
+
+    background: #080d12;
+
+}
+
+.fullscreen-active #game-container {
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin: auto;
+    padding: 0;
+
+}
+
+.fullscreen-active .game-header {
+
+    display: none;
+
+}
+
+.fullscreen-active .ui-layout {
+
+    width: 100%;
+
+}
+
+.fullscreen-active .ui-stage {
+
+    width: 100%;
+
+}
+
+.fullscreen-active .game-screen {
+
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+}
+
+.fullscreen-active #game {
+
+    max-width: 100%;
+    max-height: calc(100dvh - 45px);
+
+    object-fit: contain;
+
+    image-rendering: pixelated;
+
+}
+
+.fullscreen-active #mobile-camera {
+
+    max-width: 100%;
+
+    image-rendering: pixelated;
+
+}
+
+/* CELULARES */
+
+@media (max-width: 768px),
+       (pointer: coarse) {
+
+    #fullscreen-toggle {
+
+        top: auto;
+
+        bottom: max(
+            12px,
+            env(safe-area-inset-bottom)
+        );
+
+        right: auto;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        width: 38px;
+        height: 38px;
+
+        padding: 9px;
+
+        background: #101922cc;
+
+    }
+
+    #fullscreen-toggle:active {
+
+        transform:
+            translateX(-50%)
+            scale(0.92);
+
+    }
+
+    .fullscreen-active.mobile-mode
+    #game-container {
+
+        width: 100% !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+    }
+
+}
+
+/* CELULAR HORIZONTAL */
+
+@media (orientation: landscape)
+       and (max-height: 600px) {
+
+    .fullscreen-active.mobile-mode
+    .game-screen {
+
+        max-height: 100dvh;
+
+    }
+
+    .fullscreen-active.mobile-mode
+    #mobile-camera {
+
+        max-height: 100dvh;
+
+        object-fit: contain;
+
+    }
+
+}
+
+/* CELULAR VERTICAL */
+
+@media (orientation: portrait)
+       and (max-width: 768px) {
+
+    .fullscreen-active.mobile-mode
+    #mobile-camera {
+
+        max-height: calc(100dvh - 150px);
+
+        object-fit: contain;
+
+    }
+
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #fullscreen-toggle {
+
+        transition: none;
+
+    }
+
+}
