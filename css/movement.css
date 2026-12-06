@@ -1,56 +1,352 @@
 
 /* ==========================================
    HLIDSKJALF: PIXEL REALMS
-   v1.9.4 - ADVANCED MOVEMENT
+   v1.9.5 - VIRTUAL JOYSTICK
    ========================================== */
 
-/* CRUCETA DE OCHO DIRECCIONES */
+:root {
 
-.mobile-nw {
-    grid-column: 1;
-    grid-row: 1;
+    --joystick-size: 110px;
+    --joystick-knob-size: 48px;
+
+    --joystick-stone: #10171d;
+    --joystick-border: #687d89;
+    --joystick-rune: #83d7f1;
+    --joystick-gold: #c8ad78;
 }
 
-.mobile-ne {
-    grid-column: 3;
-    grid-row: 1;
+/* ==========================================
+   CONTENEDOR DEL JOYSTICK
+   ========================================== */
+
+.mobile-mode .mobile-dpad.joystick-container {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    width: var(--joystick-size);
+
+    height: auto;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+
+    box-shadow: none;
+
+    pointer-events: auto;
+
+    touch-action: none;
 }
 
-.mobile-sw {
-    grid-column: 1;
-    grid-row: 3;
+/* ==========================================
+   BASE CIRCULAR
+   ========================================== */
+
+#mobile-joystick {
+
+    position: relative;
+
+    width: var(--joystick-size);
+
+    height: var(--joystick-size);
+
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    border-radius: 50%;
+
+    border: 2px solid #687d89;
+
+    background:
+
+        radial-gradient(
+            circle,
+            #26343ddd 0%,
+            #17232ddd 50%,
+            #10171de8 100%
+        );
+
+    box-shadow:
+
+        inset 0 0 0 4px #10171d,
+
+        inset 0 0 16px #0009,
+
+        0 4px 14px #0008;
+
+    touch-action: none;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+    -webkit-tap-highlight-color: transparent;
+
+    cursor: grab;
+
+    overflow: hidden;
 }
 
-.mobile-se {
-    grid-column: 3;
-    grid-row: 3;
+/* ANILLO INTERIOR */
+
+.joystick-ring {
+
+    position: absolute;
+
+    inset: 10px;
+
+    border: 1px solid #526b7977;
+
+    border-radius: 50%;
+
+    pointer-events: none;
 }
 
-.mobile-dpad .mobile-button {
-    font-size: 21px;
+/* ==========================================
+   RUNAS DIRECCIONALES
+   ========================================== */
+
+.joystick-rune {
+
+    position: absolute;
+
+    color: #83d7f1;
+
+    font-size: 12px;
+
+    line-height: 1;
+
+    opacity: .65;
+
+    text-shadow: 0 0 5px #83d7f144;
+
+    pointer-events: none;
+}
+
+.rune-n {
+
+    top: 6px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+}
+
+.rune-s {
+
+    bottom: 6px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+}
+
+.rune-e {
+
+    right: 7px;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+}
+
+.rune-w {
+
+    left: 7px;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+}
+
+/* PUNTOS DIAGONALES */
+
+.joystick-dot {
+
+    position: absolute;
+
+    width: 4px;
+
+    height: 4px;
+
+    border-radius: 50%;
+
+    background: #83d7f1;
+
+    opacity: .55;
+
+    pointer-events: none;
+}
+
+.dot-ne {
+    top: 17%;
+    right: 17%;
+}
+
+.dot-se {
+    bottom: 17%;
+    right: 17%;
+}
+
+.dot-sw {
+    bottom: 17%;
+    left: 17%;
+}
+
+.dot-nw {
+    top: 17%;
+    left: 17%;
+}
+
+/* ==========================================
+   PALANCA MOVIL
+   ========================================== */
+
+#joystick-knob {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    width: var(--joystick-knob-size);
+
+    height: var(--joystick-knob-size);
+
+    box-sizing: border-box;
+
+    transform: translate(-50%, -50%);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    border: 2px solid #83d7f1;
+
+    background:
+
+        radial-gradient(
+            circle at 35% 25%,
+            #536b78,
+            #293b47 55%,
+            #15222c 100%
+        );
+
+    box-shadow:
+
+        inset 0 0 0 4px #293b47,
+
+        inset 0 0 10px #83d7f133,
+
+        0 3px 8px #000a;
+
+    pointer-events: none;
+
+    transition: transform .12s ease-out;
+}
+
+#joystick-knob span {
+
+    color: #bdefff;
+
+    font-size: 25px;
+
+    line-height: 1;
+
+    text-shadow: 0 0 7px #83d7f166;
+
+    pointer-events: none;
+}
+
+/* JOYSTICK ACTIVO */
+
+#mobile-joystick.joystick-active {
+
+    cursor: grabbing;
+
+    border-color: #83d7f1;
+
+    box-shadow:
+
+        inset 0 0 0 4px #10171d,
+
+        inset 0 0 16px #0009,
+
+        0 0 12px #83d7f144;
+}
+
+.joystick-active #joystick-knob {
+
+    transition: none;
+
+    background:
+
+        radial-gradient(
+            circle at 35% 25%,
+            #688895,
+            #344e5d 55%,
+            #17232d 100%
+        );
+}
+
+/* ==========================================
+   ESPERAR TURNO
+   ========================================== */
+
+.mobile-mode .joystick-container .joystick-wait {
+
+    width: 32px;
+
+    height: 20px;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border-radius: 12px;
+
+    border: 1px solid #687d89;
+
+    background: #10171dcc;
+
+    color: #c8ad78;
+
+    font-size: 16px;
+
+    line-height: 1;
+
     touch-action: manipulation;
 }
 
-.mobile-nw,
-.mobile-ne,
-.mobile-sw,
-.mobile-se {
-    color: #a9c1ce;
-    background: #14232ecc;
-    border-color: #526b79;
-}
-
-.mobile-dpad .mobile-wait {
-    color: #c8ad78;
-}
-
-/* PANEL DE ACCIONES */
+/* ==========================================
+   PANEL DE ACCIONES
+   ========================================== */
 
 .mobile-mode .mobile-actions {
 
-    grid-template-columns: repeat(4, 44px);
+    grid-template-columns:
+        repeat(4, 44px);
 
-    grid-template-rows: repeat(2, 44px);
+    grid-template-rows:
+        repeat(2, 44px);
 
     gap: 5px;
 }
@@ -58,58 +354,76 @@
 /* HABILIDADES */
 
 .mobile-actions .mobile-button:nth-child(1) {
+
     grid-column: 1;
+
     grid-row: 1;
 }
 
 .mobile-actions .mobile-button:nth-child(2) {
+
     grid-column: 2;
+
     grid-row: 1;
 }
 
 .mobile-actions .mobile-button:nth-child(3) {
+
     grid-column: 3;
+
     grid-row: 1;
 }
 
 /* MOCHILA, CURACION Y RECOGER */
 
 .mobile-actions .mobile-button:nth-child(4) {
+
     grid-column: 1;
+
     grid-row: 2;
 }
 
 .mobile-actions .mobile-button:nth-child(5) {
+
     grid-column: 2;
+
     grid-row: 2;
 }
 
 .mobile-actions .mobile-button:nth-child(6) {
+
     grid-column: 3;
+
     grid-row: 2;
 }
 
-/* ATAQUE BASICO */
+/* ==========================================
+   BOTON DE ATAQUE
+   ========================================== */
 
 .mobile-actions #mobile-attack {
 
     grid-column: 4;
+
     grid-row: 1 / 3;
 
     align-self: center;
 
     width: 48px;
+
     height: 48px;
 
     border-radius: 50%;
 
     border: 2px solid #c8ad78;
 
-    background: radial-gradient(
-        circle at 40% 30%,
-        #734747,
-        #392326 75%
-    );
+    background:
+
+        radial-gradient(
+            circle at 40% 30%,
+            #734747,
+            #392326 75%
+        );
 
     color: #f0dfbd;
 
@@ -118,15 +432,23 @@
         inset 0 0 0 3px #28191d,
 
         0 3px 10px #0009;
+
+    touch-action: manipulation;
+
+    -webkit-tap-highlight-color: transparent;
 }
 
 #mobile-attack > span {
+
     font-size: 24px;
+
     line-height: 1;
 }
 
 #mobile-attack > small {
+
     font-size: 8px;
+
     color: #f0dfbd;
 }
 
@@ -137,9 +459,67 @@
     transform: scale(.92);
 }
 
-/* PANTALLAS PEQUENAS */
+/* ==========================================
+   ORIENTACION VERTICAL
+   ========================================== */
+
+@media (orientation: portrait) {
+
+    :root {
+
+        --joystick-size: 100px;
+
+        --joystick-knob-size: 44px;
+    }
+
+    .mobile-mode .joystick-container {
+
+        gap: 3px;
+    }
+}
+
+/* ==========================================
+   ORIENTACION HORIZONTAL
+   ========================================== */
+
+@media (orientation: landscape) {
+
+    :root {
+
+        --joystick-size: 110px;
+
+        --joystick-knob-size: 48px;
+    }
+
+    .mobile-mode .mobile-actions {
+
+        grid-template-columns:
+            repeat(4, 46px);
+
+        grid-template-rows:
+            repeat(2, 46px);
+    }
+
+    .mobile-actions #mobile-attack {
+
+        width: 51px;
+
+        height: 51px;
+    }
+}
+
+/* ==========================================
+   PANTALLAS PEQUENAS
+   ========================================== */
 
 @media (max-width: 360px) {
+
+    :root {
+
+        --joystick-size: 88px;
+
+        --joystick-knob-size: 38px;
+    }
 
     .mobile-mode .mobile-actions {
 
@@ -155,34 +535,45 @@
     .mobile-actions #mobile-attack {
 
         width: 39px;
+
         height: 39px;
     }
 
     #mobile-attack > span {
+
         font-size: 19px;
     }
 
-    .mobile-dpad .mobile-button {
-        font-size: 17px;
+    #joystick-knob span {
+
+        font-size: 20px;
+    }
+
+    .joystick-rune {
+
+        font-size: 10px;
     }
 }
 
-/* ORIENTACION HORIZONTAL */
+/* PANTALLAS HORIZONTALES DE POCA ALTURA */
 
-@media (orientation: landscape) {
+@media (orientation: landscape)
+       and (max-height: 360px) {
 
-    .mobile-mode .mobile-actions {
+    :root {
 
-        grid-template-columns:
-            repeat(4, 46px);
+        --joystick-size: 94px;
 
-        grid-template-rows:
-            repeat(2, 46px);
+        --joystick-knob-size: 40px;
     }
+}
 
-    .mobile-actions #mobile-attack {
+/* REDUCIR ANIMACIONES SI EL USUARIO LO PREFIERE */
 
-        width: 51px;
-        height: 51px;
+@media (prefers-reduced-motion: reduce) {
+
+    #joystick-knob {
+
+        transition: none;
     }
 }
