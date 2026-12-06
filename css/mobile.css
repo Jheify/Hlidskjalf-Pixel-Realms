@@ -1,7 +1,7 @@
 
 /* ==========================================
    HLIDSKJALF: PIXEL REALMS
-   VERSION 1.4.2 - MOBILE REDESIGN
+   V1.9.0 - IMMERSIVE MOBILE
    ========================================== */
 
 * {
@@ -25,30 +25,27 @@ button {
 
 #game {
     image-rendering: pixelated;
-    cursor: crosshair;
 }
 
 #mobile-camera,
-#mobile-controls,
 #mobile-header,
-#mobile-combat-message {
+#mobile-controls,
+#mobile-combat-message,
+#mobile-stats-panel {
     display: none;
 }
 
-
-/* ==========================================
-   INTERFAZ MOVIL
-   ========================================== */
+/* CONTENEDOR MOVIL */
 
 body.mobile-mode {
     margin: 0;
-    padding: 4px;
-    padding-bottom: max(4px, env(safe-area-inset-bottom));
-    background: #090c12;
+    padding: 0;
     min-height: 100dvh;
+    background: #080d12;
 }
 
 .mobile-mode #game-container {
+    position: relative;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -56,9 +53,9 @@ body.mobile-mode {
 }
 
 .mobile-mode .ui-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    position: relative;
+    display: block;
+    width: 100%;
     margin: 0;
 }
 
@@ -67,314 +64,250 @@ body.mobile-mode {
 }
 
 .mobile-mode .ui-stage {
+    position: relative;
     width: 100%;
     min-width: 0;
 }
 
-.mobile-mode .game-header {
-    padding: 4px !important;
-    margin: 0;
-}
-
-.mobile-mode .game-header h1 {
-    font-size: 19px !important;
-    letter-spacing: 4px !important;
-    margin: 3px 0 !important;
-}
-
-.mobile-mode .game-header p {
-    font-size: 9px;
-    margin: 2px 0;
-}
-
-.mobile-mode #floor-title {
-    font-size: 11px;
-    padding: 4px;
-    margin: 2px 0;
-}
-
-.mobile-mode .exploration {
+.mobile-mode .game-header,
+.mobile-mode .exploration,
+.mobile-mode .ui-stage > .abilities,
+.mobile-mode .ui-stage > .quick-actions,
+.mobile-mode .ui-stage > .game-message {
     display: none;
 }
 
-
-/* ==========================================
-   HUD COMPACTO
-   ========================================== */
-
-.mobile-mode #mobile-header {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 44px;
-    align-items: center;
-    gap: 8px;
-    padding: 6px;
-    margin: 4px 0;
-    background: #191e27;
-    border: 1px solid #62543e;
-    border-radius: 5px;
-}
-
-#mobile-portrait {
-    width: 48px;
-    height: 48px;
-    border: 1px solid #b99d68;
-    background: #272d38;
-    image-rendering: pixelated;
-}
-
-.mobile-player-name {
-    color: #d7bc83;
-    font-family: Georgia, serif;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 4px;
-}
-
-.mobile-health-track,
-.mobile-exp-track {
-    position: relative;
-    overflow: hidden;
-    background: #090c12;
-    border: 1px solid #554a3d;
-    border-radius: 2px;
-}
-
-.mobile-health-track {
-    height: 15px;
-}
-
-.mobile-exp-track {
-    height: 5px;
-    margin-top: 4px;
-}
-
-#mobile-health-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(
-        #cb6266,
-        #8d3039
-    );
-}
-
-#mobile-exp-fill {
-    height: 100%;
-    width: 0%;
-    background: #b59b61;
-}
-
-#mobile-health-text {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 9px;
-    color: #ffffff;
-}
-
-.mobile-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-    color: #c5a66e;
-    font-size: 10px;
-    margin-top: 4px;
-}
-
-#mobile-stats-button {
-    width: 44px;
-    height: 44px;
-    padding: 2px;
-    font-size: 10px;
-}
-
-
-/* ==========================================
-   ESTADISTICAS DESPLEGABLES
-   ========================================== */
-
-#mobile-stats-panel {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(320px, 90vw);
-    max-height: 85dvh;
-    overflow-y: auto;
-    padding: 16px;
-    z-index: 10000;
-    background: #171c25;
-    border: 1px solid #c5a66e;
-    border-radius: 6px;
-    box-shadow: 0 0 0 100vmax #000b;
-    color: #d6d3cc;
-}
-
-#mobile-stats-panel[hidden] {
-    display: none !important;
-}
-
-#mobile-stats-panel h3 {
-    margin: 0 0 12px;
-    color: #d7bc83;
-    text-align: center;
-}
-
-.mobile-stat-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 7px 0;
-    font-size: 12px;
-    border-bottom: 1px solid #ffffff15;
-}
-
-.mobile-stat-row strong {
-    color: #d7bc83;
-}
-
-#mobile-close-stats {
-    width: 100%;
-    margin-top: 12px;
-    min-height: 44px;
-}
-
-
-/* ==========================================
-   CAMARA Y ESCENARIO
-   ========================================== */
+/* CAMARA */
 
 .mobile-mode .game-screen {
     position: relative;
     width: 100%;
-    max-width: 100%;
-    margin: 0;
     overflow: hidden;
-    border: 1px solid #88734f;
-    background: #080a0e;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #080d12;
 }
 
 .mobile-mode #game {
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 1px !important;
-    height: 1px !important;
-    opacity: 0;
-    pointer-events: none;
+    display: none;
 }
 
 .mobile-mode #mobile-camera {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 46dvh;
-    object-fit: contain;
     image-rendering: pixelated;
     touch-action: none;
-    background: #080a0e;
 }
 
+/* HUD SUPERIOR */
 
-/* ==========================================
-   MINIMAPA FLOTANTE
-   ========================================== */
-
-.mobile-mode #ui-minimap-panel {
+.mobile-mode #mobile-header {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 82px;
-    padding: 3px;
-    margin: 0;
-    z-index: 5;
-    background: #0a0d13e8;
-    border: 1px solid #88734f;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    z-index: 10;
+
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+
+    width: min(235px, 55%);
+    padding: 5px;
+    border: 1px solid #687d8977;
+    border-radius: 5px;
+    background: #101922d9;
+    box-shadow: 0 3px 10px #0007;
     pointer-events: none;
 }
 
-.mobile-mode #ui-minimap-panel .ui-panel-title,
+#mobile-portrait {
+    width: 48px;
+    height: 48px;
+    border: 1px solid #c8ad78;
+    background: #26343e;
+    image-rendering: pixelated;
+}
+
+.mobile-player-name {
+    color: #c8ad78;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.mobile-health-track,
+.mobile-exp-track {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    background: #080e15;
+    border: 1px solid #687782;
+    border-radius: 2px;
+    margin-top: 4px;
+}
+
+.mobile-health-track {
+    height: 10px;
+}
+
+.mobile-exp-track {
+    height: 4px;
+}
+
+#mobile-health-fill {
+    height: 100%;
+    background: linear-gradient(
+        #d66a6d,
+        #8b3037
+    );
+}
+
+#mobile-exp-fill {
+    height: 100%;
+    background: linear-gradient(
+        #91cce5,
+        #387da5
+    );
+}
+
+#mobile-health-text {
+    color: #e1e7eb;
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+.mobile-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px;
+    color: #b9c8d2;
+    font-size: 9px;
+}
+
+#mobile-stats-button {
+    pointer-events: auto;
+    min-height: 26px;
+    padding: 3px 8px;
+    background: #1a2b37;
+    color: #dce6ed;
+    border: 1px solid #687d89;
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* MINIMAPA */
+
+.mobile-mode #ui-minimap-panel {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    width: clamp(65px, 16vw, 105px);
+    z-index: 9;
+    padding: 3px;
+    background: #0b121bdd;
+    border: 1px solid #687d89;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.mobile-mode #ui-minimap {
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.mobile-mode .ui-panel-title,
 .mobile-mode .ui-map-legend {
     display: none;
 }
 
-.mobile-mode #ui-minimap {
-    display: block;
-    width: 100%;
-    height: auto;
+/* PISO */
+
+.mobile-mode #floor-title {
+    position: absolute;
+    top: 105px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    margin: 0;
+    padding: 4px 8px;
+    background: #101922bb;
+    border: 0;
+    border-radius: 4px;
+    color: #b8c7d1;
+    font-size: 10px;
+    pointer-events: none;
 }
 
-
-/* ==========================================
-   CONTROLES TACTILES
-   ========================================== */
+/* CONTROLES TACTILES */
 
 .mobile-mode #mobile-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr)
-                           minmax(0, 1.2fr);
-    align-items: center;
-    gap: 10px;
-    margin-top: 6px;
-    padding: 6px;
-    background: #11151d;
-    border: 1px solid #62543e;
-    border-radius: 5px;
-    user-select: none;
-    -webkit-user-select: none;
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    display: block;
+    pointer-events: none;
 }
 
 .mobile-dpad {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, 44px);
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
     gap: 3px;
-}
-
-.mobile-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    pointer-events: none;
 }
 
 .mobile-button {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
     min-width: 0;
-    min-height: 44px;
-    padding: 3px;
-    border: 1px solid #88734f;
-    border-radius: 5px;
-    background: linear-gradient(
-        #343b48,
-        #191e28
-    );
-    color: #d7bc83;
-    cursor: pointer;
-    font-size: 20px;
+    min-height: 0;
+    padding: 0;
+
+    background: #14232ecc;
+    border: 1px solid #718693;
+    border-radius: 7px;
+    color: #d7e3eb;
+
+    font-size: 19px;
+    line-height: 1;
+    font-family: inherit;
+
+    box-shadow: 0 2px 6px #0008;
+    pointer-events: auto;
     touch-action: manipulation;
+    user-select: none;
 }
 
 .mobile-button:active {
-    background: #75603f;
-    color: #fff;
+    background: #32536a;
     transform: scale(.94);
 }
 
 .mobile-button:disabled {
     opacity: .4;
+    filter: grayscale(.7);
 }
 
 .mobile-button small {
-    color: #d6d3cc;
-    font-size: 9px;
+    display: block;
+    font-size: 8px;
+    line-height: 1.1;
     margin-top: 3px;
-    overflow-wrap: anywhere;
-}
-
-.mobile-action {
-    min-height: 62px;
+    color: #c3d1da;
 }
 
 .mobile-up {
@@ -402,187 +335,325 @@ body.mobile-mode {
     grid-row: 3;
 }
 
+/* HABILIDADES Y ACCIONES */
 
-/* ==========================================
-   OCULTAR CONTROLES DUPLICADOS
-   ========================================== */
+.mobile-actions {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
 
-.mobile-mode .ui-stage > .abilities,
-.mobile-mode .ui-stage > .quick-actions,
-.mobile-mode .ui-stage > .game-message {
-    display: none !important;
+    display: grid;
+    grid-template-columns: repeat(3, 49px);
+    grid-template-rows: repeat(2, 49px);
+    gap: 6px;
+
+    pointer-events: none;
 }
+
+.mobile-actions .mobile-button {
+    border-radius: 50%;
+    border: 2px solid #8296a3;
+    background: radial-gradient(
+        circle at 45% 35%,
+        #28556c,
+        #142733 70%
+    );
+    color: #83d7f1;
+    box-shadow:
+        inset 0 0 0 2px #101c26,
+        0 3px 8px #0009;
+}
+
+.mobile-actions .mobile-button:nth-child(n+4) {
+    border-width: 1px;
+    border-radius: 8px;
+    background: #14232ee8;
+    color: #c8ad78;
+}
+
+.mobile-actions .mobile-button > span {
+    font-size: 20px;
+}
+
+/* MENSAJES */
 
 .mobile-mode #mobile-combat-message {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
     display: block;
-    min-height: 24px;
-    padding: 5px 7px;
-    margin-top: 4px;
-    background: #171c25;
-    border: 1px solid #39362f;
-    color: #b7bcb5;
-    font-size: 10px;
-    white-space: nowrap;
+    z-index: 7;
+    max-width: 45%;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: #101922bb;
+    color: #d3dce2;
+    font-size: 9px;
+    pointer-events: none;
 }
 
+.mobile-mode #buff-status {
+    bottom: 130px;
+    max-width: 45%;
+    font-size: 9px;
+}
 
-/* ==========================================
-   INVENTARIO Y VENTANAS
-   ========================================== */
+/* JEFE */
+
+.mobile-mode #boss-hud {
+    position: absolute;
+    top: 132px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(45%, 250px);
+    z-index: 8;
+    padding: 4px;
+    font-size: 10px;
+}
+
+/* ESTADISTICAS */
+
+.mobile-mode #mobile-stats-panel:not([hidden]) {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    display: block;
+    width: min(310px, 90vw);
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: 14px;
+    background: #101922fa;
+    border: 1px solid #8296a3;
+    border-radius: 7px;
+    box-shadow: 0 0 0 100vmax #0009;
+    color: #e1e7eb;
+}
+
+#mobile-stats-panel h3 {
+    color: #c8ad78;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.mobile-stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #52616c44;
+    font-size: 12px;
+}
+
+.mobile-stat-row strong {
+    color: #c8ad78;
+}
+
+#mobile-close-stats {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    background: #1a2b37;
+    border: 1px solid #687d89;
+    border-radius: 4px;
+    color: #e1e7eb;
+}
+
+/* INVENTARIO */
 
 .mobile-mode #inventory-panel {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: min(94vw, 460px) !important;
-    max-height: 88dvh;
+    position: fixed;
+    inset: max(5px, env(safe-area-inset-top))
+           max(5px, env(safe-area-inset-right))
+           max(5px, env(safe-area-inset-bottom))
+           max(5px, env(safe-area-inset-left));
+
+    z-index: 60;
     overflow-y: auto;
-    z-index: 10001;
     padding: 10px;
-    background: #11151e;
-    border: 1px solid #c5a66e;
-    box-shadow: 0 0 0 100vmax #000b;
+    gap: 8px;
+    background: #101922fa;
+    border: 1px solid #c8ad78;
+    border-radius: 6px;
 }
 
 .mobile-mode #inventory-grid {
+    display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    gap: 5px;
 }
 
 .mobile-mode #inventory-panel button {
-    min-height: 38px;
+    min-height: 36px;
 }
 
 .mobile-mode #game-over,
 .mobile-mode #victory-panel {
-    z-index: 20;
+    z-index: 70;
+    padding: 12px;
+    overflow-y: auto;
 }
 
+/* PIE DE PAGINA */
+
 .mobile-mode .game-footer {
-    font-size: 10px;
-    padding: 4px;
+    display: flex;
+    justify-content: center;
+    padding: 5px;
+    margin: 0;
+    background: #0a1118;
 }
 
 .mobile-mode .game-footer > p {
     display: none;
 }
 
+.mobile-mode .game-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
 
-/* ==========================================
-   MENU Y SELECCION DE PERSONAJE
-   ========================================== */
+.mobile-mode .game-buttons button {
+    font-size: 10px;
+    padding: 6px 9px;
+}
+
+/* MENU PRINCIPAL */
 
 .mobile-mode #main-menu,
 .mobile-mode #character-selection {
     width: 100%;
     max-width: 100%;
-    padding: 10px;
+    margin: auto;
+    padding: 12px;
 }
 
 .mobile-mode #main-menu h1 {
-    font-size: clamp(24px, 8vw, 42px);
+    font-size: clamp(22px, 6vw, 34px);
+    letter-spacing: 3px;
 }
 
 .mobile-mode #character-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: 7px;
 }
 
+/* ORIENTACION HORIZONTAL */
 
-/* ==========================================
-   CELULAR HORIZONTAL
-   ========================================== */
+@media (orientation: landscape) and (max-height: 600px) {
 
-@media (orientation: landscape)
-       and (max-height: 600px) {
-
-    .mobile-mode .ui-stage {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 230px;
-        gap: 4px;
-        align-items: start;
-    }
-
-    .mobile-mode #mobile-header,
-    .mobile-mode #floor-title,
-    .mobile-mode #boss-hud {
-        grid-column: 1 / -1;
+    body.mobile-mode {
+        align-items: flex-start;
     }
 
     .mobile-mode .game-screen {
-        grid-column: 1;
+        max-height: calc(100dvh - 38px);
     }
 
     .mobile-mode #mobile-camera {
-        max-height: 60dvh;
+        width: 100%;
+        height: auto;
+        max-height: calc(100dvh - 38px);
+        object-fit: contain;
     }
 
-    .mobile-mode #mobile-controls {
-        grid-column: 2;
-        grid-template-columns: 1fr;
-        gap: 5px;
-        margin: 0;
+    .mobile-mode #mobile-header {
+        width: 205px;
     }
 
-    .mobile-mode .mobile-dpad {
-        grid-template-columns: repeat(3, 44px);
-        grid-template-rows: repeat(3, 44px);
-        justify-content: center;
+    .mobile-mode #floor-title {
+        top: 8px;
+        font-size: 10px;
     }
 
-    .mobile-mode .mobile-action {
-        min-height: 44px;
-    }
-
-    .mobile-mode #mobile-combat-message {
-        grid-column: 1 / -1;
-    }
-
-    .mobile-mode .game-header {
-        display: none;
-    }
-
-}
-
-
-/* ==========================================
-   CELULARES PEQUENOS
-   ========================================== */
-
-@media (max-width: 360px) {
-
-    .mobile-mode #mobile-controls {
-        gap: 4px;
-        padding: 4px;
-    }
-
-    .mobile-button small {
-        font-size: 8px;
+    .mobile-mode #boss-hud {
+        top: 32px;
+        width: 30%;
     }
 
     .mobile-mode #ui-minimap-panel {
-        width: 65px;
+        width: 85px;
     }
 
+    .mobile-dpad {
+        grid-template-columns: repeat(3, 34px);
+        grid-template-rows: repeat(3, 34px);
+    }
+
+    .mobile-actions {
+        grid-template-columns: repeat(3, 45px);
+        grid-template-rows: repeat(2, 45px);
+    }
+
+    .mobile-mode #character-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
 }
 
+/* ORIENTACION VERTICAL */
 
-/* ==========================================
-   ACCESIBILIDAD
-   ========================================== */
+@media (orientation: portrait) {
+
+    .mobile-mode .ui-stage {
+        padding-bottom: 130px;
+    }
+
+    .mobile-mode .game-screen {
+        min-height: 0;
+    }
+
+    .mobile-mode #mobile-controls {
+        top: auto;
+        bottom: 0;
+        height: 130px;
+        background: #0b131c;
+        border-top: 1px solid #52616c;
+    }
+
+    .mobile-mode #mobile-combat-message {
+        bottom: 133px;
+        max-width: 80%;
+    }
+
+    .mobile-mode #buff-status {
+        bottom: 155px;
+    }
+}
+
+/* PANTALLAS MUY PEQUENAS */
+
+@media (max-width: 360px) {
+
+    .mobile-dpad {
+        grid-template-columns: repeat(3, 32px);
+        grid-template-rows: repeat(3, 32px);
+    }
+
+    .mobile-actions {
+        grid-template-columns: repeat(3, 42px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 4px;
+    }
+
+    .mobile-mode #mobile-header {
+        grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    #mobile-portrait {
+        width: 38px;
+        height: 38px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
 
-    .mobile-button {
-        transition: none;
+    .mobile-mode * {
+        transition: none !important;
     }
-
-    .mobile-button:active {
-        transform: none;
-    }
-
 }

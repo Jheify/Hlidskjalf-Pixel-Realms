@@ -1,19 +1,20 @@
 
-/* =========================================
+/* ==========================================
    HLIDSKJALF: PIXEL REALMS
-   VERSION 1.4 - INTERFACE
-   ========================================= */
+   V1.9.0 - IMMERSIVE INTERFACE
+   ========================================== */
 
 :root {
-    --ui-bg: #0b0e14;
-    --ui-panel: #171b24;
-    --ui-metal: #333944;
-    --ui-gold: #c5a66e;
-    --ui-border: #62543e;
-    --ui-text: #d6d3cc;
-    --ui-muted: #9298a3;
-    --ui-health: #a64046;
-    --ui-exp: #b59b61;
+    --ui-bg: #090e13;
+    --ui-panel: #121c24;
+    --ui-metal: #52636e;
+    --ui-gold: #c8ad78;
+    --ui-border: #52616c;
+    --ui-text: #e1e7eb;
+    --ui-muted: #93a2ad;
+    --ui-health: #b7474e;
+    --ui-exp: #61a9cf;
+    --ui-rune: #83d7f1;
 }
 
 [hidden] {
@@ -21,97 +22,105 @@
 }
 
 body {
-    background:
-        radial-gradient(
-            ellipse at top,
-            #20242e,
-            #0b0e14 70%
-        );
+    background: var(--ui-bg);
+    color: var(--ui-text);
 }
 
-/* CONTENEDOR PRINCIPAL */
-
 #game-container.ui-v14 {
-    width: min(1400px, 98%);
-    max-width: 1400px;
-    margin: 0 auto;
-    color: var(--ui-text);
+    position: relative;
+    width: min(1200px, 100%);
+    max-width: 1200px;
+    margin: auto;
+    padding: 0;
 }
 
 .ui-v14 .game-header {
     text-align: center;
-    padding: 14px;
-    border-bottom: 1px solid var(--ui-border);
+    margin: 0 0 10px;
+    padding: 4px;
 }
 
 .ui-v14 .game-header h1 {
-    color: var(--ui-gold);
+    color: #bacbd5;
     font-family: Georgia, serif;
-    letter-spacing: 5px;
-    text-transform: uppercase;
+    font-size: clamp(20px, 3vw, 32px);
+    letter-spacing: 6px;
+    text-shadow: 0 2px 8px #000;
 }
 
-/* DISTRIBUCION */
+.ui-v14 .game-header p {
+    color: var(--ui-muted);
+    font-size: 10px;
+    letter-spacing: 5px;
+}
+
+/* ESCENARIO */
 
 .ui-layout {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    align-items: start;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.ui-sidebar {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    position: relative;
+    display: block;
+    width: 100%;
+    isolation: isolate;
 }
 
 .ui-stage {
+    position: relative;
+    width: 100%;
     min-width: 0;
 }
 
-.ui-panel {
-    background:
-        linear-gradient(
-            145deg,
-            #202530,
-            #12161e
-        );
+.ui-v14 .game-screen {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
     border: 1px solid var(--ui-border);
     border-radius: 5px;
-    padding: 12px;
-    box-shadow:
-        inset 0 0 0 3px #10131a,
-        0 4px 12px #0005;
+    background: #080d12;
+    box-shadow: 0 0 25px #0008;
+}
+
+.ui-v14 #game {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    cursor: crosshair;
+}
+
+/* HUD SUPERPUESTO */
+
+.ui-sidebar {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.ui-panel {
+    background: #101922d9;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    box-shadow: 0 3px 12px #0007;
 }
 
 .ui-panel-title {
-    margin: 0 0 10px;
-    font-family: Georgia, serif;
-    font-size: 12px;
-    letter-spacing: 2px;
-    color: var(--ui-gold);
-    text-align: center;
+    display: none;
 }
 
-/* RETRATO DIVINO */
+#ui-character-panel {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 74px;
+    padding: 3px;
+}
 
 .ui-portrait-frame {
-    width: 116px;
-    height: 116px;
-    margin: 0 auto 12px;
-    padding: 5px;
+    width: 100%;
+    aspect-ratio: 1;
     border: 2px solid var(--ui-gold);
-    outline: 3px solid #0c0f15;
-    background:
-        radial-gradient(
-            #39404c,
-            #171a22
-        );
-    box-shadow:
-        0 0 18px #b59b6120;
+    background: #26343e;
+    box-shadow: inset 0 0 8px #000;
 }
 
 #ui-god-portrait {
@@ -121,344 +130,398 @@ body {
     image-rendering: pixelated;
 }
 
-#ui-god-name {
-    margin: 5px 0;
-    color: var(--ui-gold);
-    font-family: Georgia, serif;
-    font-size: 24px;
-    text-align: center;
-    text-transform: uppercase;
-}
-
+#ui-god-name,
 #ui-god-title {
-    margin: 0;
-    text-align: center;
-    color: var(--ui-muted);
-    font-size: 12px;
+    display: none;
 }
-
-/* ESTADISTICAS */
 
 .ui-v14 .hud {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 12px;
+    position: absolute;
+    top: 14px;
+    left: 98px;
+    width: 210px;
+    max-width: calc(100% - 230px);
+    display: block;
     padding: 0;
     margin: 0;
+    border: 0;
+    background: transparent;
 }
 
-.ui-v14 .player-info,
-.ui-v14 .game-stats {
+.ui-v14 .player-info {
     width: 100%;
-    min-width: 0;
-    padding: 12px;
-    background: var(--ui-panel);
-    border: 1px solid var(--ui-border);
+    max-width: none;
+    padding: 7px 10px;
+    border: 1px solid #52616c99;
     border-radius: 4px;
-    box-sizing: border-box;
+    background: #101922d9;
+    text-shadow: 0 1px 3px #000;
 }
 
-.ui-v14 .game-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.ui-v14 .player-info h2 {
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--ui-gold);
 }
 
-.ui-v14 .game-stats p {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    margin: 0;
-    font-size: 12px;
-    border-bottom: 1px solid #ffffff0c;
-    padding-bottom: 5px;
+.ui-v14 .player-info p {
+    font-size: 10px;
+    color: var(--ui-text);
 }
 
 .ui-v14 .health-bar,
 .ui-v14 .experience-bar {
     position: relative;
     overflow: hidden;
-    border: 1px solid #5c5143;
-    background: #0b0e14;
-    border-radius: 2px;
-    margin-top: 8px;
+    border: 1px solid #687782;
+    border-radius: 3px;
+    background: #0b1118;
+    margin-top: 5px;
 }
 
 .ui-v14 .health-bar {
-    height: 16px;
+    height: 12px;
 }
 
 .ui-v14 .experience-bar {
-    height: 9px;
+    height: 5px;
 }
 
 .ui-v14 #health-fill {
-    background:
-        linear-gradient(
-            #cf6265,
-            #8b3037
-        );
-    transition: width 0.18s ease;
+    background: linear-gradient(
+        #d66a6d,
+        #8b3037
+    );
 }
 
 .ui-v14 #experience-fill {
-    background:
-        linear-gradient(
-            #d4ba7d,
-            #8c703f
-        );
-    transition: width 0.18s ease;
+    background: linear-gradient(
+        #91cce5,
+        #387da5
+    );
 }
 
-.ui-v14 .gold-text {
-    color: #e0bb65;
+.ui-v14 #health-text,
+.ui-v14 #experience-text {
+    font-size: 10px;
+    text-align: right;
+    margin: 2px 0;
+}
+
+.ui-v14 .game-stats {
+    display: none;
 }
 
 /* MINIMAPA */
+
+#ui-minimap-panel {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 130px;
+    padding: 5px;
+    z-index: 6;
+    background: #0b121be8;
+    border: 1px solid #687d89;
+    border-radius: 5px;
+    box-shadow: 0 3px 10px #0009;
+    pointer-events: none;
+}
 
 #ui-minimap {
     display: block;
     width: 100%;
     height: auto;
-    background: #080b10;
-    border: 1px solid #4d463a;
     image-rendering: pixelated;
-    box-sizing: border-box;
+    border: 0;
+    background: #080c11;
 }
 
 .ui-map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 10px;
-    font-size: 10px;
-    color: var(--ui-muted);
+    display: none;
 }
 
-.ui-map-legend span {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.ui-map-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-}
-
-.ui-dot-player {
-    background: #8de5ac;
-}
-
-.ui-dot-enemy {
-    background: #d45b53;
-}
-
-.ui-dot-stairs {
-    background: #d7b56c;
-}
-
-/* ESCENARIO */
-
-.ui-v14 .game-screen {
-    position: relative;
-    width: 100%;
-    border: 2px solid var(--ui-border);
-    box-shadow: 0 0 0 3px #080a0e;
-    box-sizing: border-box;
-}
-
-.ui-v14 #game {
-    display: block;
-    width: 100%;
-    height: auto;
-    image-rendering: pixelated;
-}
+/* TITULO DEL PISO */
 
 .ui-v14 #floor-title {
-    color: var(--ui-gold);
-    font-family: Georgia, serif;
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    margin: 0;
+    padding: 5px 12px;
+    border: 1px solid #52616c55;
+    border-radius: 4px;
+    background: #101922bb;
+    color: #d1dce3;
+    font-size: 12px;
     letter-spacing: 1px;
-    text-align: center;
-    padding: 8px;
-    margin: 0 0 8px;
-    border-bottom: 1px solid var(--ui-border);
+    white-space: nowrap;
+    pointer-events: none;
 }
 
 .ui-v14 .exploration {
-    margin: 10px 0;
+    display: none;
 }
 
-/* HABILIDADES */
+/* HABILIDADES DIVINAS */
 
 .ui-v14 .abilities {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 12px;
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
 }
 
 .ui-v14 .ability {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
     min-width: 0;
-    min-height: 100px;
-    padding: 12px 5px;
-    background:
-        linear-gradient(
-            #303642,
-            #151922
-        );
-    border: 1px solid var(--ui-border);
-    border-radius: 4px;
-    color: var(--ui-text);
-    transition:
-        border-color 0.15s,
-        background 0.15s;
+    min-height: 0;
+    padding: 0;
+    border: 2px solid #8296a3;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 45% 35%,
+        #28556c,
+        #142733 70%
+    );
+    color: var(--ui-rune);
+    box-shadow:
+        inset 0 0 0 3px #101c26,
+        inset 0 0 12px #4bb8e044,
+        0 3px 8px #0009;
+    cursor: pointer;
 }
 
 .ui-v14 .ability:hover:not(:disabled) {
-    border-color: var(--ui-gold);
-    background: #383c46;
+    border-color: var(--ui-rune);
+    box-shadow: 0 0 15px #83d7f155;
 }
 
 .ui-v14 .ability:disabled {
-    opacity: 0.45;
-}
-
-.ui-v14 .ability-key {
-    position: absolute;
-    top: 5px;
-    left: 6px;
-    padding: 2px 5px;
-    background: #0b0e14;
-    border: 1px solid #5b554a;
-    border-radius: 3px;
-    color: var(--ui-gold);
-    font-size: 10px;
+    opacity: .45;
+    filter: grayscale(.65);
 }
 
 .ui-v14 .ability-icon {
     display: block;
-    color: var(--ui-gold);
-    font-size: 30px;
-    margin: 4px 0;
+    font-size: 28px;
+    line-height: 1;
+    margin: 0;
+    color: var(--ui-rune);
+    text-shadow: 0 0 8px #61bfe4;
 }
 
 .ui-v14 .ability strong {
-    display: block;
-    font-size: 12px;
+    display: none;
 }
 
 .ui-v14 .ability small {
-    color: var(--ui-muted);
-    font-size: 10px;
+    font-size: 9px;
+    color: #dce8ed;
+    margin-top: 3px;
 }
 
-/* ACCIONES RAPIDAS */
+.ui-v14 .ability-key {
+    position: absolute;
+    top: auto;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0c151e;
+    border: 1px solid #647783;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 10px;
+    color: #d1dce3;
+}
+
+#buff-status {
+    position: absolute;
+    bottom: 104px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    background: #101922dd;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+/* INVENTARIO Y CURACION */
 
 .ui-v14 .quick-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 10px 0;
+    position: absolute;
+    bottom: 24px;
+    right: 14px;
+    z-index: 8;
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
 }
 
 .ui-v14 .quick-actions button {
-    background: var(--ui-panel);
-    border: 1px solid var(--ui-border);
+    min-height: 42px;
+    padding: 7px 10px;
+    border: 1px solid #687d89;
+    border-radius: 5px;
+    background: #13212ddd;
     color: var(--ui-text);
-    padding: 10px;
-    border-radius: 4px;
+    font-size: 11px;
 }
 
-/* INVENTARIO */
-
-.ui-v14 .inventory-panel {
-    background: #11151ef5;
-    border: 1px solid var(--ui-gold);
-    box-shadow: 0 0 30px #000b;
-}
-
-.ui-v14 #inventory-grid {
-    gap: 5px;
+.ui-v14 .quick-actions button:hover {
+    border-color: var(--ui-gold);
 }
 
 /* REGISTRO DE COMBATE */
 
 .ui-v14 .game-message {
-    background: #0e1118;
-    border: 1px solid var(--ui-border);
+    position: absolute;
+    bottom: 24px;
+    left: 14px;
+    width: min(25%, 245px);
+    z-index: 6;
+    padding: 8px;
+    margin: 0;
+    background: #0b121bc9;
+    border: 1px solid #52616c55;
     border-radius: 4px;
-    margin-top: 12px;
-    padding: 10px;
+    pointer-events: none;
+}
+
+.ui-v14 .game-message h2,
+.ui-v14 .game-message h3 {
+    display: none;
 }
 
 .ui-v14 #combat-log {
-    max-height: 120px;
-    overflow-y: auto;
-    scrollbar-color: #66563e #10131a;
-    font-size: 12px;
+    max-height: 65px;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1.4;
+    color: #c4cdd3;
 }
 
-/* VERSION */
+/* JEFE */
 
-.ui-version-label {
-    color: var(--ui-muted);
-    font-size: 11px;
+.ui-v14 #boss-hud {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(32%, 340px);
+    z-index: 7;
+    margin: 0;
+    padding: 6px;
+    background: #1b1017dd;
+    border: 1px solid #86545a;
+    border-radius: 4px;
     text-align: center;
+    font-size: 11px;
+    pointer-events: none;
 }
 
-/* PANTALLAS PEQUENAS */
+/* VENTANAS */
 
-@media (max-width: 850px) {
-
-    .ui-layout {
-        grid-template-columns: 170px minmax(0, 1fr);
-        gap: 8px;
-    }
-
-    .ui-portrait-frame {
-        width: 90px;
-        height: 90px;
-    }
-
+.ui-v14 .inventory-panel {
+    z-index: 30;
+    background: #101922fa;
+    border: 1px solid var(--ui-gold);
 }
 
-@media (max-width: 650px) {
+.ui-v14 .game-over {
+    z-index: 35;
+}
 
-    .ui-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
+.ui-v14 #inventory-grid {
+    gap: 6px;
+}
 
-    .ui-sidebar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: start;
-    }
+/* PIE DE PAGINA */
 
-    .ui-sidebar .hud {
-        grid-column: 1 / -1;
-    }
+.ui-v14 .game-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 4px;
+}
 
-    .ui-v14 .hud {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
+.ui-v14 .game-footer > p {
+    color: var(--ui-muted);
+    font-size: 10px;
+}
 
-    .ui-portrait-frame {
-        width: 64px;
-        height: 64px;
-    }
+.ui-v14 .game-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
 
-    #ui-god-name {
-        font-size: 18px;
+.ui-v14 .game-buttons button {
+    background: #17232d;
+    border: 1px solid #52616c;
+    border-radius: 4px;
+    color: var(--ui-text);
+    padding: 7px 12px;
+    font-size: 11px;
+}
+
+.ui-version-label,
+.ui-v14 .version {
+    display: none;
+}
+
+/* PANTALLAS INTERMEDIAS */
+
+@media (max-width: 1000px) {
+
+    .ui-v14 #floor-title {
+        top: 115px;
+        font-size: 10px;
     }
 
     .ui-v14 .ability {
-        min-height: 85px;
+        width: 56px;
+        height: 56px;
     }
 
+    .ui-v14 .ability-icon {
+        font-size: 23px;
+    }
+
+    .ui-v14 .abilities {
+        gap: 8px;
+    }
+
+    .ui-v14 #boss-hud {
+        top: 145px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ui-v14 * {
+        transition: none !important;
+    }
 }
